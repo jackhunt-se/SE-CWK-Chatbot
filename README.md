@@ -4,11 +4,33 @@ Software Engineering Coursework 2026
 
 ## Project Overview
 
-An interactive historical chatbot exploring the life, 
-experiences and legacy of Ernesto Che Guevara.
+PLACEHOLDER: Conversations with Che is a historical chatbot experience set during the Cuban Revolution.
 
-The application will use structured conversational data 
-and branching logic to provide meaningful user interaction.
+The player takes the role of an undercover intelligence operative who must speak with Che Guevara, gather information and avoid raising suspicion.
+
+## Current Features
+
+- React chat interface connected to an Express backend.
+- Rule-based intent recognition using structured JSON dialogue.
+- Branching conversations with different responses.
+- Conversation history and context tracking.
+- Trust, suspicion and intelligence mechanics.
+- Three possible mission endings.
+- Mission restart functionality.
+- Automated tests for conversation logic.
+
+The project is still in development. Dialogue, historical content, gameplay and the interface are being improved.
+
+## Testing
+
+From the server directory:
+
+node --test tests/conversationEngine.test.js
+
+From the client directory:
+
+npm run lint
+
 
 ## Technologies
 
@@ -57,5 +79,3 @@ Conversation design and requirements are in progress.
 ## Team
 
 Ashton Goodman, Jack Hunt, Jake Hillman and Konrad Varadi.
-
-Responsibilities TBC.
