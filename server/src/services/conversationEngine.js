@@ -1,4 +1,8 @@
 import { readFileSync } from "node:fs";
+import {
+  normaliseInput,
+  resolveIntent,
+} from "./intentMatcher.js";
 
 // Keep historical dialogue and encounter rules separate from the engine.
 const dialogue = JSON.parse(
@@ -42,47 +46,6 @@ export function getInitialState() {
 }
 
 /**
- * Normalises user input for consistent phrase matching.
- *
- * @param {string} message - Original player message.
- * @returns {string} Normalised message.
- */
-function normaliseInput(message) {
-  return message
-    .trim()
-    .toLowerCase()
-    .replace(/[.,!?;:]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-/**
- * Finds the entry containing the longest matching phrase.
- *
- * @param {string} input - Normalised player input.
- * @param {object[]} entries - Dialogue entries or scene branches.
- * @returns {object|null} Most specific matching entry.
- */
-function findBestMatch(input, entries) {
-  let bestMatch = null;
-  let longestPhrase = 0;
-
-  for (const entry of entries) {
-    for (const phrase of entry.phrases) {
-      if (
-        input.includes(phrase) &&
-        phrase.length > longestPhrase
-      ) {
-        bestMatch = entry;
-        longestPhrase = phrase.length;
-      }
-    }
-  }
-
-  return bestMatch;
-}
-
-/**
  * Processes player input during the opening encounter.
  *
  * @param {string} input - Normalised player input.
@@ -92,18 +55,38 @@ function findBestMatch(input, entries) {
 function processEncounter(input, state) {
   const encounter = encounters[state.scene];
 
-  const branch = findBestMatch(
-    input,
-    encounter.branches
-  );
+  const resolution = resolveIntent(
+  input,
+  encounter.branches
+);
 
-  // Unknown responses do not change the scene or penalise the player.
-  if (!branch) {
-    return {
-      message: encounter.prompt,
-      state,
-    };
-  }
+// Ambiguous or unsupported input leaves the current scene unchanged.
+if (resolution.status === "ambiguous") {
+  return {
+    message:
+      `${encounter.prompt} Please answer one point at a time.`,
+    state,
+  };
+}
+
+// Provide scene-specific guidance when an answer cannot be recognised.
+if (resolution.status === "unmatched") {
+  const hints = {
+    arrival:
+      "Are you offering to help, or have you come to learn about our cause?",
+    reason_check:
+      "Tell me what interests you. Is it poverty, inequality, or the history of the revolution?",
+    cover_challenge:
+      "Explain why you asked about our positions, or admit that your question was careless.",
+  };
+
+  return {
+    message: hints[state.scene] ?? encounter.prompt,
+    state,
+  };
+}
+
+const branch = resolution.entry;
 
   // Apply the selected branch's gameplay consequences.
   state.suspicion += branch.suspicionChange;
@@ -259,15 +242,27 @@ export function processMessage(message, previousState) {
   }
 
   // Match general historical questions after the opening encounter.
-  const match = findBestMatch(input, dialogue);
+  const resolution = resolveIntent(input, dialogue);
 
-  if (!match) {
+  if (resolution.status === "ambiguous") {
     return {
       message:
-        "Could you rephrase that? You can ask about my past, beliefs or the revolution.",
+        "You have raised more than one subject. " +
+        "Which would you like to discuss first?",
       state,
     };
   }
+
+  if (resolution.status === "unmatched") {
+    return {
+      message:
+        "Could you rephrase that? You can ask about my " +
+        "past, beliefs or the revolution.",
+      state,
+    };
+  }
+
+  const match = resolution.entry;
 
   const previousCount =
     state.discussedIntents[match.id] ?? 0;

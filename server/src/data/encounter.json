@@ -26,6 +26,11 @@
           "people deserve better",
           "support the revolution"
         ],
+        "blockedBy": [
+          "do not want to help",
+          "never wanted to help",
+          "not here to help"
+        ],  
         "response": "You say you want to help. That is a good intention, but words are easy. What have you seen that makes you feel this way?",
         "nextScene": "reason_check",
         "suspicionChange": 0,
@@ -48,12 +53,18 @@
         "id": "curious_arrival",
         "phrases": [
           "i want to understand",
+          "i want to learn",
           "here to learn",
+          "i came to learn",
           "i am curious",
           "i'm curious",
           "why are you fighting",
-          "about the revolution",
           "why do you fight",
+          "why you fight",
+          "what are you fighting for",
+          "tell me about the revolution",
+          "about the revolution",
+          "why do you believe",
           "your beliefs"
         ],
         "response": "Curiosity is not a bad beginning. But why does our struggle interest you?",

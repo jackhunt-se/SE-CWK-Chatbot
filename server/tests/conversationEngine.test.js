@@ -112,3 +112,53 @@ test("trust and historical discussion allow a change-of-heart ending", () => {
 
   assert.equal(results[3].state.ending, "change_of_heart");
 });
+
+test("recognises informal language during the opening encounter", () => {
+  const result = processMessage(
+    "I wanna help",
+    getInitialState()
+  );
+
+  assert.equal(result.state.scene, "reason_check");
+  assert.equal(result.state.trust, 1);
+});
+
+test("recognises a naturally phrased question about Che's motives", () => {
+  const result = processMessage(
+    "I want to know why you fight",
+    getInitialState()
+  );
+
+  assert.equal(result.state.scene, "reason_check");
+  assert.equal(result.state.suspicion, 0);
+});
+
+test("unrecognised opening messages provide useful guidance", () => {
+  const result = processMessage(
+    "Hello there",
+    getInitialState()
+  );
+
+  assert.equal(result.state.scene, "arrival");
+  assert.match(result.message, /offering to help/i);
+});
+
+test("informal language advances the opening encounter", () => {
+  const result = processMessage(
+    "I wanna help",
+    getInitialState()
+  );
+
+  assert.equal(result.state.scene, "reason_check");
+  assert.equal(result.state.trust, 1);
+});
+
+test("natural questions about Che's motives are recognised", () => {
+  const result = processMessage(
+    "I wanna know why you fight",
+    getInitialState()
+  );
+
+  assert.equal(result.state.scene, "reason_check");
+  assert.equal(result.state.suspicion, 0);
+});

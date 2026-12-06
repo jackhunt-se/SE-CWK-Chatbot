@@ -76,17 +76,65 @@ function App() {
   const [gameState, setGameState] = useState(INITIAL_STATE);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [sessionId, setSessionId] = useState(null);
+  const [isStarting, setIsStarting] = useState(false);
+  
+/**
+ * Starts a new mission using a server-managed game session.
+ *
+ * @returns {Promise<void>}
+ */
+async function startMission() {
+  if (isStarting || isLoading) {
+    return;
+  }
 
-  /**
-   * Starts a new mission with its initial conversation state.
-   */
-  function startMission() {
-    setGameState(INITIAL_STATE);
+  setIsStarting(true);
+  setError("");
+
+  try {
+    const response = await fetch(`${API_URL}/start`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        previousSessionId: sessionId,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Unable to start the mission.");
+    }
+
+    const data = await response.json();
+
+    // Validate the session information returned by the backend.
+    if (
+      typeof data.sessionId !== "string" ||
+      typeof data.state !== "object" ||
+      data.state === null ||
+      Array.isArray(data.state)
+    ) {
+      throw new Error("Invalid session information received.");
+    }
+
+    // Replace the previous mission only after successful creation.
+    setSessionId(data.sessionId);
+    setGameState(data.state);
     setMessages([{ ...INTRODUCTION }]);
     setInput("");
-    setError("");
     setStarted(true);
+  } catch (requestError) {
+    setError(
+      requestError instanceof Error
+        ? requestError.message
+        : "Unable to start the mission."
+    );
+  } finally {
+    setIsStarting(false);
   }
+}
 
   /**
    * Submits a player message to the conversation API.
@@ -100,7 +148,14 @@ function App() {
     const message = input.trim();
 
     // Reject invalid input before making a network request.
-    if (!message || message.length > 500 || isLoading || gameState.ending) {
+    if (
+      !message ||
+      message.length > 500 ||
+      isLoading ||
+      isStarting ||
+      !sessionId ||
+      gameState.ending
+    ) {
       return;
     }
 
@@ -115,9 +170,15 @@ function App() {
         },
         body: JSON.stringify({
           message,
-          state: gameState,
+          sessionId,
         }),
       });
+
+      if (response.status === 404) {
+        throw new Error(
+          "Your mission session has expired. Please restart the mission."
+        );
+      }
 
       if (!response.ok) {
         throw new Error("Unable to process the message.");
@@ -144,9 +205,13 @@ function App() {
 
       setGameState(data.state);
       setInput("");
-    } catch {
-      // Preserve the player's input so the request can be retried.
-      setError("Message failed. Check the backend and try again.");
+    } catch (requestError) {
+      // Keep the player's text available when a request fails.
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Message failed. Please try again."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -166,7 +231,7 @@ function App() {
             className="secondary-button"
             type="button"
             onClick={startMission}
-            disabled={isLoading}
+            disabled={isLoading || isStarting}
           >
             Restart Mission
           </button>
@@ -197,12 +262,19 @@ function App() {
             or documented events.
           </p>
 
+          {error && (
+            <p className="error-message" role="alert">
+              {error}
+            </p>
+          )}
+
           <button
             className="primary-button"
             type="button"
             onClick={startMission}
+            disabled={isStarting}
           >
-            Begin Mission
+            {isStarting ? "Starting..." : "Begin Mission"}
           </button>
         </section>
       ) : (
@@ -247,6 +319,7 @@ function App() {
                   className="secondary-button"
                   type="button"
                   onClick={startMission}
+                  disabled={isStarting}
                 >
                   Play Again
                 </button>
@@ -272,7 +345,7 @@ function App() {
                   onChange={(event) => setInput(event.target.value)}
                   placeholder="Type a message to Che..."
                   maxLength={500}
-                  disabled={isLoading || Boolean(gameState.ending)}
+                  disabled={isLoading || Boolean(gameState.ending) || isStarting}
                 />
 
                 <button
@@ -281,7 +354,8 @@ function App() {
                   disabled={
                     isLoading ||
                     !input.trim() ||
-                    Boolean(gameState.ending)
+                    Boolean(gameState.ending) ||
+                    isStarting
                   }
                 >
                   Send
