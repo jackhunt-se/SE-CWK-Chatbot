@@ -1,0 +1,171 @@
+{
+  "topics": [
+    {
+      "id": "revolution",
+      "phrases": [
+        "revolution",
+        "why you fight",
+        "why are you fighting",
+        "batista",
+        "fighting in cuba"
+      ]
+    },
+    {
+      "id": "early_life",
+      "phrases": [
+        "where were you born",
+        "born",
+        "childhood",
+        "argentina",
+        "before cuba",
+        "your travels",
+        "your past"
+      ]
+    },
+    {
+      "id": "ideology",
+      "phrases": [
+        "beliefs",
+        "believe in",
+        "socialism",
+        "communism",
+        "inequality",
+        "political ideas",
+        "your politics"
+      ]
+    },
+    {
+      "id": "revolutionary_methods",
+      "phrases": [
+        "violence",
+        "armed struggle",
+        "guerrilla warfare"
+      ]
+    }
+  ],
+  "intents": [
+    {
+      "id": "admit_identity",
+      "priority": 100,
+      "phrases": [
+        "i am a spy",
+        "i am an american spy",
+        "i am an american agent",
+        "i work for the cia"
+      ]
+    },
+    {
+      "id": "probe_sensitive",
+      "priority": 90,
+      "phrases": [
+        "where are your troops",
+        "where your troops are",
+        "where are your men stationed",
+        "where are your men",
+        "where your men are",
+        "where are your positions",
+        "tell me your military plans",
+        "where are your weapons"
+      ]
+    },
+    {
+      "id": "skip_introduction",
+      "priority": 80,
+      "exact": true,
+      "phrases": [
+        "skip introduction",
+        "skip the introduction",
+        "skip intro"
+      ]
+    },
+    {
+      "id": "ask_followup",
+      "priority": 70,
+      "exact": true,
+      "phrases": [
+        "tell me more",
+        "go on",
+        "what happened next",
+        "can you explain",
+        "what do you mean"
+      ]
+    },
+    {
+      "id": "request_help",
+      "priority": 65,
+      "phrases": [
+        "what can i ask",
+        "what should i say",
+        "give me a hint",
+        "help me choose"
+      ]
+    },
+    {
+      "id": "evade",
+      "priority": 60,
+      "phrases": [
+        "rather not say",
+        "none of your business",
+        "do not want to answer",
+        "i will not tell you"
+      ]
+    },
+    {
+      "id": "disagree",
+      "priority": 60,
+      "phrases": [
+        "i disagree",
+        "do not agree",
+        "you are wrong",
+        "i do not support",
+        "i do not like"
+      ]
+    },
+    {
+      "id": "offer_help",
+      "priority": 50,
+      "phrases": [
+        "want to help",
+        "here to help",
+        "came to help",
+        "can help",
+        "help out",
+        "offer my help"
+      ]
+    },
+    {
+      "id": "explain_motive",
+      "priority": 40,
+      "phrases": [
+        "people are suffering",
+        "seen people suffer",
+        "saw people suffering",
+        "seen poverty",
+        "poverty",
+        "because of poverty",
+        "i saw injustice"
+      ]
+    },
+    {
+      "id": "express_interest",
+      "priority": 30,
+      "phrases": [
+        "interested in",
+        "curious about",
+        "want to understand",
+        "want to learn about",
+        "want to know"
+      ]
+    }
+  ],
+  "uncertaintyPhrases": [
+    "idk",
+    "i do not know",
+    "i have no idea",
+    "not sure",
+    "i guess",
+    "maybe",
+    "perhaps",
+    "no idea"
+  ]
+}

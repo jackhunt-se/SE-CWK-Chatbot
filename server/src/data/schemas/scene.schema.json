@@ -1,0 +1,310 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Operation Red Shadow Scene Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "startNodeId",
+    "exits",
+    "nodes"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/definitions/identifier"
+    },
+    "startNodeId": {
+      "$ref": "#/definitions/identifier"
+    },
+    "exits": {
+      "$ref": "#/definitions/identifierArray"
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/node"
+      }
+    }
+  },
+  "definitions": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "identifierArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/definitions/identifier"
+      }
+    },
+    "message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "speaker",
+        "text",
+        "type",
+        "sourceIds"
+      ],
+      "properties": {
+        "speaker": {
+          "const": "che"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "fictional_reconstruction",
+            "historical_quote"
+          ]
+        },
+        "sourceIds": {
+          "$ref": "#/definitions/identifierArray"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "historical_quote"
+              }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "properties": {
+              "sourceIds": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "prompt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "expectedIntents",
+        "acceptedTopics"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/identifier"
+        },
+        "expectedIntents": {
+          "$ref": "#/definitions/identifierArray"
+        },
+        "acceptedTopics": {
+          "$ref": "#/definitions/identifierArray"
+        }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "intent": {
+          "$ref": "#/definitions/identifier"
+        },
+        "topic": {
+          "$ref": "#/definitions/identifier"
+        },
+        "tone": {
+          "enum": [
+            "neutral",
+            "uncertain",
+            "supportive",
+            "hostile"
+          ]
+        },
+        "negated": {
+          "type": "boolean"
+        },
+        "flagsAll": {
+          "$ref": "#/definitions/identifierArray"
+        },
+        "flagsNone": {
+          "$ref": "#/definitions/identifierArray"
+        },
+        "statChecks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "operator", "value"],
+            "properties": {
+              "key": {
+                "enum": ["trust", "suspicion"]
+              },
+              "operator": {
+                "enum": ["gte", "lte", "eq"]
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "effect": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "key", "amount"],
+          "properties": {
+            "type": {
+              "const": "adjust_stat"
+            },
+            "key": {
+              "enum": ["trust", "suspicion"]
+            },
+            "amount": {
+              "type": "integer"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "key", "value"],
+          "properties": {
+            "type": {
+              "const": "set_flag"
+            },
+            "key": {
+              "$ref": "#/definitions/identifier"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "clueId"],
+          "properties": {
+            "type": {
+              "const": "add_clue"
+            },
+            "clueId": {
+              "$ref": "#/definitions/identifier"
+            }
+          }
+        }
+      ]
+    },
+    "destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id"],
+      "properties": {
+        "type": {
+          "enum": ["node", "exit"]
+        },
+        "id": {
+          "$ref": "#/definitions/identifier"
+        }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "priority",
+        "when",
+        "effects",
+        "next"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/identifier"
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "when": {
+          "$ref": "#/definitions/condition"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/effect"
+          }
+        },
+        "next": {
+          "$ref": "#/definitions/destination"
+        }
+      }
+    },
+    "fallback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["first", "repeated", "escape"],
+      "properties": {
+        "first": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repeated": {
+          "type": "string",
+          "minLength": 1
+        },
+        "escape": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "message",
+        "prompt",
+        "transitions",
+        "fallback"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/identifier"
+        },
+        "message": {
+          "$ref": "#/definitions/message"
+        },
+        "prompt": {
+          "$ref": "#/definitions/prompt"
+        },
+        "transitions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/transition"
+          }
+        },
+        "fallback": {
+          "$ref": "#/definitions/fallback"
+        }
+      }
+    }
+  }
+}
