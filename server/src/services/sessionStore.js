@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { getInitialState } from "./conversationEngine.js";
+import { getInitialState } from "./gameState.js";
 
 const SESSION_TTL_MS = 60 * 60 * 1000; // 1 hour
 const MAX_SESSIONS = 500;

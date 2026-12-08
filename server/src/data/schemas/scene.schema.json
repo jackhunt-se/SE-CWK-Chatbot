@@ -241,6 +241,9 @@
           "type": "integer",
           "minimum": 0
         },
+        "repeatableEffects": {
+            "type": "boolean"
+        },
         "when": {
           "$ref": "#/definitions/condition"
         },
@@ -252,6 +255,9 @@
         },
         "next": {
           "$ref": "#/definitions/destination"
+        },
+        "exitMessage": {
+        "$ref": "#/definitions/message"
         }
       }
     },

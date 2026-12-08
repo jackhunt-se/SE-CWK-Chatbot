@@ -156,6 +156,60 @@
         "want to learn about",
         "want to know"
       ]
+    },
+    {
+      "id": "express_empathy",
+      "priority": 20,
+      "phrases": [
+        "i understand",
+        "i see",
+        "i get it",
+        "i know how you feel",
+        "i know what you mean"
+      ]
+    },
+    {
+      "id": "apologise",
+      "priority": 75,
+      "phrases": [
+        "sorry",
+        "i apologise",
+        "i apologize",
+        "should not have asked",
+        "my mistake",
+        "forgive me"
+      ]
+    },
+    {
+      "id": "withdraw_question",
+      "priority": 70,
+      "phrases": [
+        "forget i asked",
+        "withdraw the question",
+        "never mind",
+        "forget the question"
+      ]
+    },
+    {
+      "id": "explain_curiosity",
+      "priority": 55,
+      "phrases": [
+        "just curious",
+        "only curious",
+        "i was curious"
+      ]
+    },
+    {
+      "id": "choose_topic",
+      "priority": 45,
+      "phrases": [
+        "you choose",
+        "choose for me",
+        "your choice",
+        "you decide",
+        "surprise me",
+        "pick one"
+      ]
     }
   ],
   "uncertaintyPhrases": [
