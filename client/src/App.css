@@ -138,6 +138,10 @@ input:focus-visible {
 }
 
 .chat-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
   padding: 20px;
   border-bottom: 1px solid #505949;
 }
@@ -272,6 +276,12 @@ input:focus-visible {
 
   .game-status {
     grid-template-columns: 1fr;
+  }
+
+  .chat-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
   }
 
   .briefing-panel {
