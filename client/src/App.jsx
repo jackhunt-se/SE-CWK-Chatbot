@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./App.css";
+import OnlineStatus from "./components/OnlineStatus";
 
 const API_URL = "http://localhost:3001/api/chat";
 
@@ -283,11 +284,15 @@ async function startMission() {
 
           <div className="chat-panel">
             <div className="chat-heading">
-              <h2>Conversation with Che</h2>
-              <p>
-                Ask questions carefully. Your words may affect
-                the mission.
-              </p>
+              <div>
+                <h2>Conversation with Che</h2>
+                <p>
+                  Ask questions carefully. Your words may affect
+                  the mission.
+                </p>
+              </div>
+
+              <OnlineStatus />
             </div>
 
             <div className="messages" aria-live="polite">
