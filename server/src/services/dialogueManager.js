@@ -273,6 +273,66 @@ export function createDialogueManager(scene) {
     };
   }
 
+
+/**
+ * Enters a scene while preserving progress from the previous scene.
+ *
+ * Only scene-navigation fields are reset. Gameplay values, collected
+ * clues, flags and previously applied effects remain unchanged.
+ *
+ * @param {object} previousState - Completed previous scene state.
+ * @param {string} nodeId - Entry node for this scene.
+ * @returns {object} Scene entry result with inherited state.
+ */
+function startFrom(
+  previousState,
+  nodeId = definition.startNodeId
+) {
+  if (
+    !previousState ||
+    previousState.stateVersion !== 3 ||
+    previousState.exitId !== definition.id
+  ) {
+    throw new Error(
+      `Cannot enter ${definition.id} from the supplied state`
+    );
+  }
+
+  const node = nodes.get(nodeId);
+
+  if (!node) {
+    throw new Error(
+      `Unknown entry node in ${definition.id}: ${nodeId}`
+    );
+  }
+
+  const state = structuredClone(previousState);
+
+  state.sceneId = definition.id;
+  state.nodeId = node.id;
+  state.pendingPromptId = node.prompt.id;
+  state.fallbackCount = 0;
+  state.exitId = null;
+
+  if (!state.visitedNodeIds.includes(node.id)) {
+    state.visitedNodeIds.push(node.id);
+  }
+
+  return {
+    message: copyMessage(node.message),
+    state,
+    events: [
+      {
+        type: "node_entered",
+        nodeId: node.id,
+      },
+    ],
+    exitId: null,
+    transitionId: null,
+    interpretation: null,
+  };
+}
+
   /**
    * Processes one player message without modifying the previous state.
    *
@@ -421,6 +481,7 @@ export function createDialogueManager(scene) {
 
   return {
     start,
+    startFrom,
     processTurn,
   };
 }

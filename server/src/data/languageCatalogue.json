@@ -210,6 +210,30 @@
         "surprise me",
         "pick one"
       ]
+    },
+    {
+      "id": "move_on",
+      "priority": 85,
+      "exact": true,
+      "phrases": [
+        "move on",
+        "continue mission",
+        "finish discussion",
+        "i am ready to decide",
+        "make my choice"
+      ]
+    },
+    {
+      "id": "change_topic",
+      "priority": 65,
+      "exact": true,
+      "phrases": [
+        "change topic",
+        "another topic",
+        "something else",
+        "talk about something else",
+        "what else can we discuss"
+      ]
     }
   ],
   "uncertaintyPhrases": [
