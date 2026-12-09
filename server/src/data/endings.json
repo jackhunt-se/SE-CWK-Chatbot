@@ -1,0 +1,34 @@
+{
+  "outcomes": {
+    "mission_success": {
+      "id": "success",
+      "title": "Mission Accomplished",
+      "summary": "You completed your assignment and submitted the intelligence you gathered. Whether your superiors understand what you learned is another question."
+    },
+    "change_of_heart": {
+      "id": "change_of_heart",
+      "title": "A Change of Heart",
+      "summary": "You rejected your orders after confronting the human and political consequences of your mission. The decision carries risks, but it is now your own."
+    },
+    "captured": {
+      "id": "captured",
+      "title": "Cover Exposed",
+      "summary": "Your identity or persistent questioning betrayed your purpose. You leave the conversation without completing your assignment."
+    }
+  },
+  "historicalDebrief": {
+    "text": "Historical debrief: This undercover operative, private encounter and intelligence mission are fictional. In actual history, Batista fled Cuba on 1 January 1959, and Che Guevara became a prominent figure in the revolutionary government. His later record included controversial involvement in revolutionary tribunals and executions. These imagined endings do not change those events.",
+    "sources": [
+      {
+        "id": "pbs_che_biography",
+        "title": "PBS American Experience — Che Guevara (1928–1967)",
+        "url": "https://www.pbs.org/wgbh/americanexperience/features/castro-che-guevara-1928-1967/"
+      },
+      {
+        "id": "history_cuban_revolution",
+        "title": "HISTORY — Cuban Revolution",
+        "url": "https://www.history.com/articles/cuban-revolution"
+      }
+    ]
+  }
+}

@@ -224,6 +224,58 @@
       ]
     },
     {
+      "id": "submit_report",
+      "priority": 88,
+      "exact": true,
+      "phrases": [
+        "submit my report",
+        "send my report",
+        "complete my mission",
+        "file my report",
+        "i want to submit my report",
+        "i will submit my report"
+      ]
+    },
+    {
+      "id": "abandon_mission",
+      "priority": 87,
+      "exact": true,
+      "phrases": [
+        "abandon the mission",
+        "reject my orders",
+        "refuse my orders",
+        "refuse the mission",
+        "i refuse to send my report",
+        "i will not submit my report",
+        "i will not send my report",
+        "i will not send the report"
+      ]
+    },
+    {
+      "id": "return_to_history",
+      "priority": 78,
+      "exact": true,
+      "phrases": [
+        "ask more questions",
+        "go back to history",
+        "return to discussion",
+        "talk more",
+        "i need more information",
+        "i want to learn more"
+      ]
+    },
+    {
+      "id": "review_orders",
+      "priority": 77,
+      "exact": true,
+      "phrases": [
+        "review my options",
+        "review my orders",
+        "help me decide",
+        "what are my options"
+      ]
+    },
+    {
       "id": "change_topic",
       "priority": 65,
       "exact": true,

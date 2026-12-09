@@ -15,37 +15,41 @@ function copyMessage(message) {
 }
 
 /**
- * Creates a message for fallback guidance.
+ * Creates fallback dialogue using the current node's speaker.
  *
- * @param {string} text - Fallback text from the current node.
- * @returns {object} Dialogue message.
+ * @param {string} text - Authored fallback response.
+ * @param {string} speaker - Speaker associated with the active node.
+ * @returns {object} Structured fallback message.
  */
-function makeFallbackMessage(text) {
+function makeFallbackMessage(text, speaker = "che") {
   return {
-    speaker: "che",
+    speaker,
     text,
-    type: "fictional_reconstruction",
+    type:
+      speaker === "narrator"
+        ? "fictional_narration"
+        : "fictional_reconstruction",
     sourceIds: [],
   };
 }
 
 /**
- * Evaluates the conditions required to activate a transition.
+ * Checks whether a dialogue transition's requirements are satisfied.
  *
- * All supplied conditions must match. Negated intentions cannot activate
- * positive transitions unless the rule explicitly permits negation.
+ * Every declared condition must match before a transition is eligible.
+ * Unrecognised or negated messages cannot activate positive actions.
  *
- * @param {object} when - Transition conditions.
+ * @param {object} when - Conditions defined by the story transition.
  * @param {object} interpretation - Interpreted player message.
- * @param {object} state - Current dialogue state.
- * @returns {boolean} Whether the transition is eligible.
+ * @param {object} state - Current gameplay state.
+ * @returns {boolean} Whether the transition can activate.
  */
 function matchesConditions(when, interpretation, state) {
   if (interpretation.status !== "matched") {
     return false;
   }
 
-  // Only player-triggered transitions are handled by this manager.
+  // Player-triggered transitions require an intent or topic.
   if (!when.intent && !when.topic) {
     return false;
   }
@@ -78,7 +82,6 @@ function matchesConditions(when, interpretation, state) {
     return false;
   }
 
-  // Prevent negative statements from triggering positive story actions.
   if (
     interpretation.negated &&
     when.negated !== true
@@ -95,6 +98,14 @@ function matchesConditions(when, interpretation, state) {
   );
 
   if (missingRequiredFlag || hasExcludedFlag) {
+    return false;
+  }
+
+  // Prevent missions from ending before enough clues are collected.
+  if (
+    when.minimumClues !== undefined &&
+    state.clues.length < when.minimumClues
+  ) {
     return false;
   }
 
@@ -403,7 +414,8 @@ function startFrom(
 
       return {
         message: makeFallbackMessage(
-          node.fallback[fallbackKey]
+          node.fallback[fallbackKey],
+          node.message.speaker
         ),
         state: nextState,
         events: [],

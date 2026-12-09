@@ -1,3 +1,6 @@
+
+import { readFileSync } from "node:fs";
+
 import { loadScene } from "./sceneValidator.js";
 import { createDialogueManager } from "./dialogueManager.js";
 
@@ -13,6 +16,19 @@ const historicalConversation = createDialogueManager(
       "../data/scenes/historicalConversation.json",
       import.meta.url
     )
+  )
+);
+
+const missionDecision = createDialogueManager(
+  loadScene(
+    new URL("../data/scenes/missionDecision.json", import.meta.url)
+  )
+);
+
+const endingData = JSON.parse(
+  readFileSync(
+    new URL("../data/endings.json", import.meta.url),
+    "utf8"
   )
 );
 
@@ -38,29 +54,30 @@ const TOPIC_ENTRIES = {
 };
 
 /**
- * Creates a structured Che dialogue message.
+ * Creates a structured fictional message.
  *
  * @param {string} text - Message content.
- * @returns {object} Structured fictional dialogue.
+ * @param {string} speaker - Che or the narrative voice.
+ * @returns {object} Structured message.
  */
-function makeMessage(text) {
+function makeMessage(text, speaker = "che") {
   return {
-    speaker: "che",
+    speaker,
     text,
-    type: "fictional_reconstruction",
+    type:
+      speaker === "narrator"
+        ? "fictional_narration"
+        : "fictional_reconstruction",
     sourceIds: [],
   };
 }
 
 /**
- * Adds a processing status and message collection to a dialogue result.
- *
- * The messages array supports transitions that produce both a closing
- * statement and the opening dialogue of the next scene.
+ * Standardises results returned by individual scene managers.
  *
  * @param {object} result - Dialogue manager result.
- * @param {string} status - Current story processing status.
- * @returns {object} Standardised story result.
+ * @param {string} status - Story status.
+ * @returns {object} Story result with a message collection.
  */
 function formatResult(result, status = "active") {
   return {
@@ -71,86 +88,125 @@ function formatResult(result, status = "active") {
 }
 
 /**
- * Returns a response without changing a completed story state.
+ * Combines the end of one scene with the beginning of another.
  *
- * @param {object} state - Completed or awaiting story state.
- * @param {string} text - Response explaining the current status.
- * @param {string} status - Current processing status.
- * @returns {object} Unchanged story progress and response.
+ * @param {object} previous - Completed scene result.
+ * @param {object} next - New scene result.
+ * @param {object[]} additionalEvents - Events generated during handover.
+ * @returns {object} Continuous conversation result.
  */
-function makeInactiveResult(state, text, status) {
+function combineScenes(previous, next, additionalEvents = []) {
+  return {
+    ...next,
+    status: "active",
+    messages: [
+      previous.message,
+      next.message,
+    ].filter(Boolean),
+    events: [
+      ...previous.events,
+      ...additionalEvents,
+      ...next.events,
+    ],
+    transitionId: previous.transitionId,
+    interpretation: previous.interpretation,
+  };
+}
+
+/**
+ * Returns a message without changing completed gameplay state.
+ *
+ * @param {object} state - Completed game state.
+ * @returns {object} Response with unchanged progress.
+ */
+function finishedStoryResponse(state) {
   return formatResult(
     {
-      message: makeMessage(text),
+      message: makeMessage(
+        "This mission has ended. Start a new mission to play again.",
+        "narrator"
+      ),
       state: structuredClone(state),
       events: [],
       exitId: state.exitId,
       transitionId: null,
       interpretation: null,
     },
-    status
-  );
-}
-
-/**
- * Marks the player's cover as exposed and ends gameplay.
- *
- * This also catches suspicion reaching the limit immediately after a
- * transition, including when suspicion was gained in an earlier scene.
- *
- * @param {object} result - Processed dialogue result.
- * @param {boolean} thresholdReached - Whether capture is enforced globally.
- * @returns {object} Completed game result.
- */
-function finishCaptured(result, thresholdReached = false) {
-  const message = thresholdReached
-    ? makeMessage(
-        "Your repeated questions have exposed your cover. The conversation is over."
-      )
-    : result.message ??
-      makeMessage("Your cover has been exposed.");
-
-  const events = thresholdReached
-    ? [
-        ...result.events.filter(
-          (event) => event.type !== "node_entered"
-        ),
-        {
-          type: "scene_exited",
-          exitId: "captured",
-        },
-      ]
-    : result.events;
-
-  return formatResult(
-    {
-      ...result,
-      message,
-      events,
-      exitId: "captured",
-      state: {
-        ...result.state,
-        nodeId: null,
-        pendingPromptId: null,
-        exitId: "captured",
-        ending: "captured",
-      },
-    },
     "ended"
   );
 }
 
 /**
- * Moves from the first encounter into historical conversation.
+ * Finalises a story ending and attaches its historical debrief.
  *
- * If a historical topic was selected during the introduction, the next
- * scene opens directly on that subject instead of asking again.
+ * Ending descriptions are loaded from data rather than embedded in the
+ * coordinator. Every outcome preserves the player's final gameplay state.
  *
- * @param {object} encounterResult - First encounter exit result.
- * @returns {object} Historical conversation entry result.
+ * @param {object} result - Final scene transition.
+ * @param {string} endingKey - Key from endings.json.
+ * @param {object|null} overrideMessage - Optional capture explanation.
+ * @returns {object} Completed story result.
  */
-function enterHistoricalConversation(encounterResult) {
-  const state = structuredClone(encounterResult.state);
+function finishEnding(result, endingKey, overrideMessage = null) {
+  const outcome = endingData.outcomes[endingKey];
+
+  if (!outcome) {
+    throw new Error(`Unknown story ending: ${endingKey}`);
+  }
+
+  const state = structuredClone(result.state);
+
+  state.ending = outcome.id;
+  state.exitId = endingKey;
+  state.nodeId = null;
+  state.pendingPromptId = null;
+
+  const message =
+    overrideMessage ??
+    result.message ??
+    makeMessage(outcome.summary, "narrator");
+
+  return {
+    ...result,
+    message,
+    messages: [
+      message,
+      makeMessage(outcome.summary, "narrator"),
+      makeMessage(
+        endingData.historicalDebrief.text,
+        "narrator"
+      ),
+    ],
+    state,
+    exitId: endingKey,
+    status: "ended",
+    endingInfo: {
+      ...outcome,
+      historicalDebrief: endingData.historicalDebrief,
+    },
+    events: [
+      ...result.events.filter(
+        (event) => event.type !== "node_entered"
+      ),
+      {
+        type: "ending_reached",
+        ending: outcome.id,
+      },
+    ],
+  };
+}
+
+/**
+ * Enters historical dialogue after completing the first encounter.
+ *
+ * A topic selected in the encounter becomes the opening historical
+ * subject, rather than making the player select the same topic again.
+ *
+ * @param {object} result - First encounter completion result.
+ * @returns {object} Historical scene entry.
+ */
+function enterHistoricalConversation(result) {
+  const state = structuredClone(result.state);
   const additionalEvents = [];
 
   const selectedTopic =
@@ -166,7 +222,6 @@ function enterHistoricalConversation(encounterResult) {
   if (entry) {
     state.currentTopic = selectedTopic;
 
-    // Record a topic selected before the historical scene began.
     if (state.flags[entry.flag] !== true) {
       state.flags[entry.flag] = true;
 
@@ -178,34 +233,47 @@ function enterHistoricalConversation(encounterResult) {
     }
   }
 
-  const nextResult = historicalConversation.startFrom(
+  const next = historicalConversation.startFrom(
     state,
     entry?.nodeId
   );
 
-  const messages = [
-    encounterResult.message,
-    nextResult.message,
-  ].filter(Boolean);
-
-  return {
-    ...nextResult,
-    status: "active",
-    messages,
-    events: [
-      ...encounterResult.events,
-      ...additionalEvents,
-      ...nextResult.events,
-    ],
-    transitionId: encounterResult.transitionId,
-    interpretation: encounterResult.interpretation,
-  };
+  return combineScenes(result, next, additionalEvents);
 }
 
 /**
- * Starts a new V3 story from the opening encounter.
+ * Enters the private mission decision without resetting progress.
  *
- * @returns {object} Initial story dialogue and session state.
+ * @param {object} result - Historical scene completion result.
+ * @returns {object} Mission decision entry.
+ */
+function enterMissionDecision(result) {
+  const next = missionDecision.startFrom(result.state);
+
+  return combineScenes(result, next);
+}
+
+/**
+ * Returns from the mission decision to further historical discussion.
+ *
+ * The player's trust, suspicion, clues and story decisions are retained.
+ *
+ * @param {object} result - Mission decision completion result.
+ * @returns {object} Historical conversation entry.
+ */
+function returnToHistoricalConversation(result) {
+  const next = historicalConversation.startFrom(
+    result.state,
+    "topic_hub"
+  );
+
+  return combineScenes(result, next);
+}
+
+/**
+ * Starts a fresh V3 game.
+ *
+ * @returns {object} Opening dialogue and initial gameplay state.
  */
 export function startStory() {
   const result = firstEncounter.start();
@@ -220,14 +288,14 @@ export function startStory() {
 }
 
 /**
- * Processes one player message in the active V3 story scene.
+ * Processes a player message in the active story scene.
  *
- * Scene managers process individual conversations. The coordinator
- * connects their exits and preserves the player's complete game state.
+ * Each dialogue manager handles its own nodes. The coordinator routes
+ * scene exits, checks global capture and finalises story outcomes.
  *
- * @param {string} message - Player's submitted message.
- * @param {object} previousState - Active V3 session state.
- * @returns {object} Story response, events and updated state.
+ * @param {string} message - Submitted player message.
+ * @param {object} previousState - Active server-managed story state.
+ * @returns {object} Story result, messages and updated state.
  */
 export function processStoryMessage(message, previousState) {
   if (typeof message !== "string") {
@@ -241,21 +309,8 @@ export function processStoryMessage(message, previousState) {
     throw new Error("Invalid V3 story state");
   }
 
-  if (previousState.ending === "captured") {
-    return makeInactiveResult(
-      previousState,
-      "The mission has ended. Start a new mission to play again.",
-      "ended"
-    );
-  }
-
-  // The mission decision will become the next playable scene.
-  if (previousState.exitId === "mission_decision") {
-    return makeInactiveResult(
-      previousState,
-      "The mission decision scene has not been implemented yet.",
-      "awaiting_mission_decision"
-    );
+  if (previousState.ending) {
+    return finishedStoryResponse(previousState);
   }
 
   let result;
@@ -275,21 +330,43 @@ export function processStoryMessage(message, previousState) {
       );
       break;
 
+    case "mission_decision":
+      result = missionDecision.processTurn(
+        message,
+        previousState
+      );
+      break;
+
     default:
       throw new Error(
         `Unknown active story scene: ${previousState.sceneId}`
       );
   }
 
-  // Explicit capture transitions take precedence over scene handovers.
+  // Capture overrides every other outcome when the cover is exposed.
   if (result.exitId === "captured") {
-    return finishCaptured(result);
+    return finishEnding(result, "captured");
   }
 
   if (result.state.suspicion >= SUSPICION_LIMIT) {
-    return finishCaptured(result, true);
+    return finishEnding(
+      result,
+      "captured",
+      makeMessage(
+        "Your repeated questions have exposed your cover. The mission has failed."
+      )
+    );
   }
 
+  // Successful and conscience-driven mission endings.
+  if (
+    result.exitId === "mission_success" ||
+    result.exitId === "change_of_heart"
+  ) {
+    return finishEnding(result, result.exitId);
+  }
+
+  // First encounter -> historical discussion.
   if (
     previousState.sceneId === "first_encounter" &&
     result.exitId === "historical_conversation"
@@ -297,11 +374,20 @@ export function processStoryMessage(message, previousState) {
     return enterHistoricalConversation(result);
   }
 
-  if (result.exitId === "mission_decision") {
-    return formatResult(
-      result,
-      "awaiting_mission_decision"
-    );
+  // Historical discussion -> mission decision.
+  if (
+    previousState.sceneId === "historical_conversation" &&
+    result.exitId === "mission_decision"
+  ) {
+    return enterMissionDecision(result);
+  }
+
+  // Mission decision -> more historical discussion.
+  if (
+    previousState.sceneId === "mission_decision" &&
+    result.exitId === "historical_conversation"
+  ) {
+    return returnToHistoricalConversation(result);
   }
 
   return formatResult(result);

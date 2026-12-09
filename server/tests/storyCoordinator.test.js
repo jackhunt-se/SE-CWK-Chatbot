@@ -164,7 +164,7 @@ test("admitting an undercover identity ends the complete story", () => {
   assert.equal(furtherMessage.state.trust, 0);
 });
 
-test("historical discoveries survive until the mission decision", () => {
+test("historical discoveries survive into the mission decision", () => {
   const result = play(
     "I wanna help",
     "People are suffering",
@@ -173,8 +173,10 @@ test("historical discoveries survive until the mission decision", () => {
     "move on"
   );
 
-  assert.equal(result.status, "awaiting_mission_decision");
-  assert.equal(result.exitId, "mission_decision");
+  assert.equal(result.status, "active");
+  assert.equal(result.state.sceneId, "mission_decision");
+  assert.equal(result.state.nodeId, "decision");
+  assert.equal(result.state.exitId, null);
   assert.equal(result.state.trust, 1);
 
   assert.ok(
@@ -182,22 +184,39 @@ test("historical discoveries survive until the mission decision", () => {
   );
 
   assert.equal(result.state.ending, null);
+  assert.equal(result.message.speaker, "narrator");
+  assert.equal(result.messages.length, 2);
 });
 
-test("an unfinished next scene cannot accidentally reset progress", () => {
-  const completed = play(
+test("returning to history preserves previously collected progress", () => {
+  const decision = play(
     "Where were you born?",
     "Tell me more",
     "move on"
   );
 
   const result = processStoryMessage(
-    "banana",
-    completed.state
+    "ask more questions",
+    decision.state
   );
 
-  assert.equal(result.status, "awaiting_mission_decision");
-  assert.deepEqual(result.state, completed.state);
+  assert.equal(result.status, "active");
+  assert.equal(
+    result.state.sceneId,
+    "historical_conversation"
+  );
+  assert.equal(result.state.nodeId, "topic_hub");
+  assert.equal(result.state.exitId, null);
+
+  assert.deepEqual(
+    result.state.clues,
+    decision.state.clues
+  );
+
+  assert.deepEqual(
+    result.state.flags,
+    decision.state.flags
+  );
 });
 
 test("processing a scene transition does not mutate the input state", () => {
