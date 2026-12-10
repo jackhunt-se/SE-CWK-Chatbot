@@ -1,0 +1,47 @@
+/* Che online status indicator */
+.online-status {
+  --online-green: #4cd964;
+  --online-green-glow: rgba(76, 217, 100, 0.6);
+  --online-green-fade: rgba(76, 217, 100, 0);
+
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid #505949;
+  border-radius: 999px;
+  background: #242c23;
+  color: #d2d4c9;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.online-status__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--online-green);
+  box-shadow: 0 0 0 0 var(--online-green-glow);
+  animation: online-status-pulse 2s ease-out infinite;
+}
+
+/* Expanding glow that fades out, repeated every 2 seconds */
+@keyframes online-status-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--online-green-glow);
+  }
+
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px var(--online-green-fade);
+  }
+}
+
+/* Respect users who have asked the OS to reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  .online-status__dot {
+    animation: none;
+  }
+}

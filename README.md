@@ -1,80 +1,122 @@
-# Conversations with Che
+# Operation Red Shadow - Conversations with Che
 
 Software Engineering Coursework 2026
 
 ## Project Overview
 
-PLACEHOLDER: Conversations with Che is a historical chatbot experience set during the Cuban Revolution.
+Operation Red Shadow is an interactive historical chatbot experience set in Cuba in 1958.
 
-The player takes the role of an undercover intelligence operative who must speak with Che Guevara, gather information and avoid raising suspicion.
+The player assumes the role of a fictional American intelligence operative who encounters Ernesto "Che" Guevara. Through branching conversations, the player learns about Che's life, beliefs and involvement in the Cuban Revolution while balancing trust, suspicion and the objectives of a secret mission.
 
-## Current Features
+The experience is fictional and uses authored dialogue rather than generative AI.
 
-- React chat interface connected to an Express backend.
-- Rule-based intent recognition using structured JSON dialogue.
-- Branching conversations with different responses.
-- Conversation history and context tracking.
-- Trust, suspicion and intelligence mechanics.
-- Three possible mission endings.
-- Mission restart functionality.
-- Automated tests for conversation logic.
+## Features
 
-The project is still in development. Dialogue, historical content, gameplay and the interface are being improved.
-
-## Testing
-
-From the server directory:
-
-node --test tests/conversationEngine.test.js
-
-From the client directory:
-
-npm run lint
-
+- Interactive React conversation interface.
+- Node.js and Express backend.
+- Team-authored JSON dialogue and deterministic conversation logic.
+- Natural-language intent and topic recognition using predefined rules.
+- Three connected narrative stages.
+- Trust, suspicion and historical clue collection.
+- Contextual dialogue, fallback responses and branching decisions.
+- Three possible endings: Mission Accomplished, Change of Heart and Cover Exposed.
+- Historical debrief distinguishing fiction from documented history.
+- Server-managed game sessions and mission restarting.
+- Automated unit, integration and HTTP API tests.
 
 ## Technologies
 
-- React (frontend)
-- Vite (development tooling)
-- Express.js (backend)
-- JavaScript
-- JSON (planned dialogue data)
-- Git and GitHub
+**Frontend:** React, Vite, JavaScript, CSS.
+
+**Backend:** Node.js, Express, JavaScript, JSON, Ajv for JSON Schema validation.
+
+**Development:** Visual Studio Code, Git and GitHub.
 
 ## Project Structure
 
-- 'client/' - React frontend
-- 'server/' - Express backend and conversation logic
-- 'docs/' - Requirements, design and research documents
+```text
+client/
+  src/          React components, styles and application logic
+
+server/
+  src/
+    app.js      Express application
+    routes/     HTTP API endpoints
+    services/   Session and conversation logic
+    data/       Dialogue scenes, language catalogue and schemas
+  tests/        Automated backend tests
+
+docs/           Project documentation and research
+```
+
+## Installation
+
+Install dependencies in both application directories.
+
+```powershell
+cd client
+npm install
+
+cd ../server
+npm install
+```
 
 ## Running the Application
 
-Install dependencies separately in both the 'client'
-and 'server' directories using:
+Start the backend in one terminal:
 
-    npm install
+```powershell
+cd server
+npm run dev
+```
 
-Start the frontend:
+Start the frontend in another terminal:
 
-    cd client
-    npm run dev
+```powershell
+cd client
+npm run dev
+```
 
-Start the backend in a separate terminal:
+The frontend normally runs at `http://localhost:5173`, while the backend runs at `http://localhost:3001`.
 
-    cd server
-    npm run dev
+The backend health endpoint is `http://localhost:3001/api/health`.
 
-Frontend: http://localhost:5173
+Both servers must be running for the chatbot to work.
 
-Backend health endpoint: http://localhost:3001/api/health
+## Testing
 
-## Current Development Status
+From the `server` directory:
 
-Initial React and Express setup complete.
+```powershell
+npm test
+```
 
-Frontend and backend communication established.
+From the `client` directory:
 
-Conversation design and requirements are in progress.
+```powershell
+npm run lint
+npm run build
+```
+
+Automated tests cover dialogue processing, scene validation, game progression, session handling, mission endings and API behaviour.
+
+## Story Outcomes
+
+Players can complete their mission by gathering sufficient historical information, change their mind after developing trust and exploring Che's motivations, or lose their cover by disclosing their identity or repeatedly pursuing sensitive information.
+
+These outcomes belong to the fictional gameplay scenario and do not represent alternate historical facts.
+
+## Current Limitations
+
+- The language interpreter recognises supported topics and phrases rather than unrestricted natural-language conversation.
+- Game sessions are held in server memory and do not persist across server restarts.
+- The application is configured primarily for local development.
+- Historical dialogue and source attribution require continued editorial review.
+- The frontend's visual design and accessibility should be evaluated as part of ongoing coursework development.
+
+## Documentation
+
+See `docs/architecture.md` for a description of the system's components, gameplay state and API.
 
 ## Team
 

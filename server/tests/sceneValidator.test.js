@@ -226,3 +226,17 @@ test("requires sources for historical quotations", () => {
     SceneValidationError
   );
 });
+
+
+test("rejects transitions without an intent or topic", () => {
+  const scene = createValidScene();
+
+  scene.nodes[0].transitions[0].when = {
+    flagsAll: ["offered_help"],
+  };
+
+  assert.throws(
+    () => validateScene(scene),
+    /must specify an intent or topic/
+  );
+});

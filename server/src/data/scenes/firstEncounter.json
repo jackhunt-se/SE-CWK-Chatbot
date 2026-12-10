@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 1,
+  "id": "first_encounter",
+  "startNodeId": "arrival",
+  "exits": ["historical_conversation", "captured"],
+  "defaults": {
+    "transitions": ["admit_identity", "probe_sensitive", "skip_introduction"],
+    "fallback": {
+      "first": "Tell me what brought you here, or ask me about our cause.",
+      "repeated": "You can offer to help, discuss the revolution, or explain your doubts.",
+      "escape": "You can type 'skip introduction' if you would rather begin with history."
+    }
+  },
+  "transitionTemplates": {
+    "admit_identity": {
+      "priority": 100,
+      "when": {"intent": "admit_identity"},
+      "effects": [],
+      "next": {"type": "exit", "id": "captured"},
+      "exitMessage": "You say you came here as an agent. This conversation is over."
+    },
+    "probe_sensitive": {
+      "priority": 90,
+      "when": {"intent": "probe_sensitive"},
+      "effects": [{"type": "adjust_stat", "key": "suspicion", "amount": 1}],
+      "repeatableEffects": true,
+      "next": {"type": "node", "id": "cover_challenge"}
+    },
+    "skip_introduction": {
+      "priority": 80,
+      "when": {"intent": "skip_introduction"},
+      "effects": [],
+      "next": {"type": "exit", "id": "historical_conversation"},
+      "exitMessage": "Very well. We can leave introductions behind and speak about Cuba."
+    },
+    "topic_revolution": {
+      "priority": 70,
+      "when": {"topic": "revolution", "negated": false},
+      "effects": [],
+      "next": {"type": "exit", "id": "historical_conversation"},
+      "exitMessage": "Then let us discuss why people here chose to take up the revolutionary cause."
+    },
+    "topic_early_life": {
+      "priority": 69,
+      "when": {"topic": "early_life", "negated": false},
+      "effects": [],
+      "next": {"type": "exit", "id": "historical_conversation"},
+      "exitMessage": "My life before Cuba shaped my thinking. We can begin there."
+    },
+    "topic_ideology": {
+      "priority": 68,
+      "when": {"topic": "ideology", "negated": false},
+      "effects": [],
+      "next": {"type": "exit", "id": "historical_conversation"},
+      "exitMessage": "You want to discuss ideas rather than slogans. Very well."
+    },
+    "topic_revolutionary_methods": {
+      "priority": 67,
+      "when": {"topic": "revolutionary_methods", "negated": false},
+      "effects": [],
+      "next": {"type": "exit", "id": "historical_conversation"},
+      "exitMessage": "Those are difficult questions, and they deserve a serious discussion."
+    },
+    "question_early_life": {
+      "priority": 65,
+      "when": {"intent": "ask_question", "topic": "early_life"},
+      "effects": [],
+      "next": {"type": "exit", "id": "historical_conversation"},
+      "exitMessage": "My life before Cuba shaped my thinking. We can begin there."
+    },
+    "question_revolution": {
+      "priority": 64,
+      "when": {"intent": "ask_question", "topic": "revolution"},
+      "effects": [],
+      "next": {"type": "exit", "id": "historical_conversation"},
+      "exitMessage": "Then let us discuss why people here chose to take up the revolutionary cause."
+    },
+    "question_ideology": {
+      "priority": 63,
+      "when": {"intent": "ask_question", "topic": "ideology"},
+      "effects": [],
+      "next": {"type": "exit", "id": "historical_conversation"},
+      "exitMessage": "You want to discuss ideas rather than slogans. Very well."
+    },
+    "question_revolutionary_methods": {
+      "priority": 62,
+      "when": {"intent": "ask_question", "topic": "revolutionary_methods"},
+      "effects": [],
+      "next": {"type": "exit", "id": "historical_conversation"},
+      "exitMessage": "Those are difficult questions, and they deserve a serious discussion."
+    },
+    "to_help": {
+      "priority": 76,
+      "when": {"intent": "offer_help", "negated": false},
+      "effects": [{"type": "set_flag", "key": "offered_help", "value": true}],
+      "next": {"type": "node", "id": "ask_help_motive"}
+    },
+    "to_disagreement": {
+      "priority": 75,
+      "when": {"intent": "disagree"},
+      "effects": [],
+      "next": {"type": "node", "id": "ask_disagreement"}
+    },
+    "to_guarded": {
+      "priority": 74,
+      "when": {"intent": "evade"},
+      "effects": [],
+      "next": {"type": "node", "id": "guarded_response"}
+    },
+    "to_topics_uncertain": {
+      "priority": 73,
+      "when": {"intent": "express_uncertainty"},
+      "effects": [],
+      "next": {"type": "node", "id": "offer_topics"}
+    },
+    "to_topics_help": {
+      "priority": 72,
+      "when": {"intent": "request_help"},
+      "effects": [],
+      "next": {"type": "node", "id": "offer_topics"}
+    },
+    "to_interest": {
+      "priority": 70,
+      "when": {"intent": "express_interest", "negated": false},
+      "effects": [],
+      "next": {"type": "node", "id": "ask_interest"}
+    },
+    "to_topics_evasion": {
+      "priority": 66,
+      "when": {"intent": "evade"},
+      "effects": [],
+      "next": {"type": "node", "id": "offer_topics"}
+    }
+  },
+  "nodes": [
+    {
+      "id": "arrival",
+      "message": "You're new here. Tell me, what brings you to our camp?",
+      "prompt": {
+        "id": "arrival_prompt",
+        "expectedIntents": ["offer_help", "express_interest", "disagree", "evade", "express_uncertainty", "probe_sensitive"],
+        "acceptedTopics": ["revolution", "early_life", "ideology", "revolutionary_methods"]
+      },
+      "transitions": [
+        "to_help",
+        "to_disagreement",
+        "to_guarded",
+        "to_topics_uncertain",
+        "to_topics_help",
+        "to_interest",
+        "question_early_life",
+        "question_revolution",
+        "question_ideology",
+        "question_revolutionary_methods"
+      ],
+      "fallback": {
+        "first": "I asked what brought you here. Are you offering to help, or curious about the revolution?"
+      }
+    },
+    {
+      "id": "ask_help_motive",
+      "message": "You say you want to help. What have you seen that makes you feel this way?",
+      "prompt": {
+        "id": "help_motive_prompt",
+        "expectedIntents": ["explain_motive", "express_interest", "disagree", "evade", "express_uncertainty"],
+        "acceptedTopics": ["revolution", "ideology", "early_life"]
+      },
+      "transitions": [
+        {
+          "id": "explain_motive",
+          "priority": 76,
+          "when": {"intent": "explain_motive"},
+          "effects": [
+            {"type": "set_flag", "key": "expressed_concern", "value": true},
+            {"type": "adjust_stat", "key": "trust", "amount": 1}
+          ],
+          "next": {"type": "exit", "id": "historical_conversation"},
+          "exitMessage": "You have noticed suffering. Then perhaps we can speak about what you have seen and why it matters."
+        },
+        "to_interest",
+        "to_disagreement",
+        "to_guarded",
+        "to_topics_uncertain",
+        {
+          "id": "ask_topic",
+          "priority": 71,
+          "when": {"intent": "ask_question"},
+          "effects": [],
+          "next": {"type": "node", "id": "ask_interest"}
+        }
+      ],
+      "fallback": {
+        "first": "Can you tell me what made you want to help?"
+      }
+    },
+    {
+      "id": "ask_interest",
+      "message": "The revolution interests you? What is it you want to understand?",
+      "prompt": {
+        "id": "interest_prompt",
+        "expectedIntents": ["express_interest", "ask_question", "disagree", "express_uncertainty"],
+        "acceptedTopics": ["revolution", "early_life", "ideology", "revolutionary_methods"]
+      },
+      "transitions": [
+        "topic_revolution",
+        "topic_early_life",
+        "topic_ideology",
+        "topic_revolutionary_methods",
+        "to_disagreement",
+        "to_topics_uncertain",
+        "to_help",
+        "to_guarded",
+        "to_topics_help"
+      ],
+      "fallback": {
+        "first": "Is it my past, my beliefs, or why we are fighting in Cuba?"
+      }
+    },
+    {
+      "id": "ask_disagreement",
+      "message": "You disagree with me? Tell me which part of my thinking troubles you.",
+      "prompt": {
+        "id": "disagreement_prompt",
+        "expectedIntents": ["disagree", "ask_question", "express_interest", "express_uncertainty"],
+        "acceptedTopics": ["ideology", "revolutionary_methods", "revolution", "early_life"]
+      },
+      "transitions": [
+        "topic_revolution",
+        "topic_early_life",
+        "topic_ideology",
+        "topic_revolutionary_methods",
+        "to_guarded",
+        "to_topics_uncertain",
+        "to_topics_help",
+        "to_help"
+      ],
+      "fallback": {
+        "first": "Is it my political beliefs, the use of violence, or the aims of the revolution that trouble you?"
+      }
+    },
+    {
+      "id": "cover_challenge",
+      "message": "You have only just arrived, yet you ask about our positions. Why?",
+      "prompt": {
+        "id": "challenge_prompt",
+        "expectedIntents": ["apologise", "withdraw_question", "explain_curiosity", "probe_sensitive", "evade"],
+        "acceptedTopics": []
+      },
+      "omitDefaults": ["skip_introduction"],
+      "transitions": [
+        {
+          "id": "repeated_probe_capture",
+          "priority": 95,
+          "when": {
+            "intent": "probe_sensitive",
+            "statChecks": [{"key": "suspicion", "operator": "gte", "value": 2}]
+          },
+          "effects": [{"type": "adjust_stat", "key": "suspicion", "amount": 1}],
+          "repeatableEffects": true,
+          "next": {"type": "exit", "id": "captured"},
+          "exitMessage": "You have asked too many questions about our positions. Your cover has been exposed."
+        },
+        {
+          "id": "apologise",
+          "priority": 76,
+          "when": {"intent": "apologise"},
+          "effects": [{"type": "set_flag", "key": "apologised_for_probe", "value": true}],
+          "next": {"type": "node", "id": "guarded_response"}
+        },
+        {
+          "id": "withdraw",
+          "priority": 75,
+          "when": {"intent": "withdraw_question"},
+          "effects": [{"type": "set_flag", "key": "withdrew_probe", "value": true}],
+          "next": {"type": "node", "id": "guarded_response"}
+        },
+        {
+          "id": "curiosity",
+          "priority": 74,
+          "when": {"intent": "explain_curiosity"},
+          "effects": [],
+          "next": {"type": "node", "id": "guarded_response"}
+        },
+        {
+          "id": "skip_challenge",
+          "priority": 73,
+          "when": {"intent": "skip_introduction"},
+          "effects": [],
+          "next": {"type": "node", "id": "guarded_response"}
+        },
+        {
+          "id": "evade",
+          "priority": 72,
+          "when": {"intent": "evade"},
+          "effects": [],
+          "next": {"type": "node", "id": "guarded_response"}
+        },
+        {
+          "id": "uncertain",
+          "priority": 71,
+          "when": {"intent": "express_uncertainty"},
+          "effects": [],
+          "next": {"type": "node", "id": "guarded_response"}
+        }
+      ],
+      "fallback": {
+        "first": "Why ask about our positions? You can explain, apologise or withdraw the question.",
+        "repeated": "Say 'sorry' or 'forget I asked' if you want to move on.",
+        "escape": "You can apologise or withdraw the question. I will remember what you asked."
+      }
+    },
+    {
+      "id": "guarded_response",
+      "message": "You need not tell me everything. But you should understand why I am careful with strangers.",
+      "prompt": {
+        "id": "guarded_prompt",
+        "expectedIntents": ["offer_help", "express_interest", "disagree", "evade", "request_help", "express_uncertainty"],
+        "acceptedTopics": ["revolution", "early_life", "ideology", "revolutionary_methods"]
+      },
+      "transitions": [
+        "to_help",
+        "to_disagreement",
+        "to_interest",
+        "to_topics_uncertain",
+        "to_topics_help",
+        "to_topics_evasion",
+        "question_early_life",
+        "question_revolution",
+        "question_ideology",
+        "question_revolutionary_methods"
+      ],
+      "fallback": {
+        "first": "We can still speak. What interests you?"
+      }
+    },
+    {
+      "id": "offer_topics",
+      "message": "Then let us begin simply. My travels, my beliefs, or the revolution—which interests you?",
+      "prompt": {
+        "id": "topics_prompt",
+        "expectedIntents": ["express_interest", "ask_question", "choose_topic", "offer_help", "disagree"],
+        "acceptedTopics": ["early_life", "ideology", "revolution", "revolutionary_methods"]
+      },
+      "transitions": [
+        {
+          "id": "choose_for_me",
+          "priority": 77,
+          "when": {"intent": "choose_topic"},
+          "effects": [{"type": "set_flag", "key": "che_selected_revolution", "value": true}],
+          "next": {"type": "exit", "id": "historical_conversation"},
+          "exitMessage": "Then let us discuss why people here chose to take up the revolutionary cause."
+        },
+        "to_help",
+        "to_disagreement",
+        "to_guarded",
+        "topic_revolution",
+        "topic_early_life",
+        "topic_ideology",
+        "topic_revolutionary_methods"
+      ],
+      "fallback": {
+        "first": "Choose a subject: my travels, my beliefs, or the revolution.",
+        "repeated": "You can type 'the revolution', 'your travels', or 'you choose'."
+      }
+    }
+  ]
+}
