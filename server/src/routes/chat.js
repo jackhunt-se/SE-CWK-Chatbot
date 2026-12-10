@@ -1,7 +1,7 @@
+
 import { Router } from "express";
 
-import { processMessage } from "../services/conversationEngine.js";
-
+import { processStoryMessage } from "../services/storyCoordinator.js";
 import {
   createSession,
   getSession,
@@ -11,9 +11,62 @@ import {
 const router = Router();
 
 /**
- * Creates a new mission session.
+ * Converts internal game state into the information React needs.
+ * Story flags, transition identifiers and rules stay on the server.
  *
- * An existing session can be replaced when restarting a mission.
+ * @param {object} state - Server-authoritative gameplay state.
+ * @returns {object} Public gameplay summary.
+ */
+function publicState(state) {
+  return {
+    trust: state.trust,
+    suspicion: state.suspicion,
+    clueCount: state.clues.length,
+    ending: state.ending,
+    scene: state.sceneId,
+  };
+}
+
+/**
+ * Converts a V3 story message into the chat display format.
+ *
+ * @param {object} message - Structured story message.
+ * @returns {object} Message for the frontend.
+ */
+function publicMessage(message) {
+  return {
+    sender: message.speaker,
+    text: message.text,
+    type: message.type,
+    sourceIds: message.sourceIds,
+  };
+}
+
+/**
+ * Prepares the public API response.
+ *
+ * The original string message remains available for compatibility,
+ * while messages contains every response from a story turn.
+ *
+ * @param {object} result - V3 story result.
+ * @returns {object} API response payload.
+ */
+function publicResult(result) {
+  const messages = result.messages.map(publicMessage);
+
+  return {
+    message: result.message?.text ?? "",
+    messages,
+    state: publicState(result.state),
+    status: result.status,
+    ...(result.endingInfo
+      ? { endingInfo: result.endingInfo }
+      : {}),
+  };
+}
+
+/**
+ * Starts a new mission, optionally replacing a previous session.
  */
 router.post("/start", (req, res) => {
   const { previousSessionId = null } = req.body ?? {};
@@ -29,16 +82,18 @@ router.post("/start", (req, res) => {
 
   const session = createSession(previousSessionId);
 
-  return res.status(201).json(session);
+  return res.status(201).json({
+    sessionId: session.sessionId,
+    ...publicResult(session),
+  });
 });
 
 /**
- * Processes a player message using the server's stored game state.
+ * Processes one player message using server-stored V3 state.
  */
 router.post("/", (req, res) => {
   const { message, sessionId } = req.body ?? {};
 
-  // Reject requests that do not identify an active session.
   if (
     typeof sessionId !== "string" ||
     sessionId.trim().length === 0
@@ -48,7 +103,6 @@ router.post("/", (req, res) => {
     });
   }
 
-  // Validate user input before processing conversation rules.
   if (
     typeof message !== "string" ||
     message.trim().length === 0 ||
@@ -67,8 +121,7 @@ router.post("/", (req, res) => {
     });
   }
 
-  // The conversation engine only receives server-managed state.
-  const result = processMessage(message, currentState);
+  const result = processStoryMessage(message, currentState);
 
   if (!saveSession(sessionId, result.state)) {
     return res.status(404).json({
@@ -76,7 +129,7 @@ router.post("/", (req, res) => {
     });
   }
 
-  return res.json(result);
+  return res.json(publicResult(result));
 });
 
 export default router;

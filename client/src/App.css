@@ -180,6 +180,12 @@ input:focus-visible {
   background: #5b4c32;
 }
 
+.narrator-message {
+  align-self: center;
+  background: #30372f;
+  border: 1px solid #657061;
+}
+
 .message-sender {
   color: #f0cf8c;
   font-size: 0.78rem;
