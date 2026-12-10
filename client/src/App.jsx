@@ -7,13 +7,8 @@ const API_URL = "http://localhost:3001/api/chat";
 const INITIAL_STATE = {
   suspicion: 0,
   trust: 0,
-  intelligence: [],
+  clueCount: 0,
   ending: null,
-};
-
-const INTRODUCTION = {
-  sender: "che",
-  text: "You're new here. Tell me, what brings you to our camp?",
 };
 
 /**
@@ -37,27 +32,41 @@ function GameStatus({ gameState }) {
 
       <div className="stat">
         <span>Intelligence</span>
-        <strong>{gameState.intelligence.length} / 2</strong>
+        <strong>{gameState.clueCount} / 2</strong>
       </div>
     </div>
   );
 }
 
 /**
- * Renders a message from the player or Che.
+ * Displays a conversation message from the player, Che or narrator.
  *
- * @param {{ message: object, index: number }} props - Message data.
- * @returns {import("react").JSX.Element} Conversation message.
+ * @param {{ message: object }} props - Message to display.
+ * @returns {import("react").JSX.Element} Chat message.
  */
 function ChatMessage({ message }) {
-  const isPlayer = message.sender === "player";
+  const speakerLabels = {
+    player: "You",
+    che: "Che Guevara",
+    narrator: "Narrator",
+  };
+
+  const speakerClasses = {
+    player: "player-message",
+    che: "che-message",
+    narrator: "narrator-message",
+  };
+
+  const senderLabel =
+    speakerLabels[message.sender] ?? "Unknown speaker";
+
+  const messageClass =
+    speakerClasses[message.sender] ?? "narrator-message";
 
   return (
-    <div
-      className={`message ${isPlayer ? "player-message" : "che-message"}`}
-    >
+    <div className={`message ${messageClass}`}>
       <span className="message-sender">
-        {isPlayer ? "You" : "Che Guevara"}
+        {senderLabel}
       </span>
 
       <p>{message.text}</p>
@@ -115,7 +124,8 @@ async function startMission() {
       typeof data.sessionId !== "string" ||
       typeof data.state !== "object" ||
       data.state === null ||
-      Array.isArray(data.state)
+      Array.isArray(data.state) ||
+      !Array.isArray(data.messages)
     ) {
       throw new Error("Invalid session information received.");
     }
@@ -123,7 +133,7 @@ async function startMission() {
     // Replace the previous mission only after successful creation.
     setSessionId(data.sessionId);
     setGameState(data.state);
-    setMessages([{ ...INTRODUCTION }]);
+    setMessages(data.messages);
     setInput("");
     setStarted(true);
   } catch (requestError) {
@@ -189,7 +199,7 @@ async function startMission() {
 
       // Validate the expected response before updating gameplay state.
       if (
-        typeof data.message !== "string" ||
+        !Array.isArray(data.messages) ||
         typeof data.state !== "object" ||
         data.state === null ||
         Array.isArray(data.state)
@@ -201,7 +211,7 @@ async function startMission() {
       setMessages((previous) => [
         ...previous,
         { sender: "player", text: message },
-        { sender: "che", text: data.message },
+        ... data.messages,
       ]);
 
       setGameState(data.state);
@@ -223,8 +233,8 @@ async function startMission() {
       <header className="app-header">
         <div>
           <p className="eyebrow">Historical Espionage Experience</p>
-          <h1>PLACEHOLDER GAME NAME</h1>
-          <p>Conversations with Che</p>
+          <h1>Operation: Red Shadow</h1>
+          <p>Mission Conversation</p>
         </div>
 
         {started && (

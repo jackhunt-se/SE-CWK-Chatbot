@@ -54,7 +54,7 @@
       ],
       "properties": {
         "speaker": {
-          "const": "che"
+          "enum": ["che", "narrator"]
         },
         "text": {
           "type": "string",
@@ -63,7 +63,8 @@
         "type": {
           "enum": [
             "fictional_reconstruction",
-            "historical_quote"
+            "historical_quote",
+            "fictional_narration"
           ]
         },
         "sourceIds": {
@@ -138,6 +139,10 @@
         },
         "flagsNone": {
           "$ref": "#/definitions/identifierArray"
+        },
+        "minimumClues": {
+          "type": "integer",
+          "minimum": 0
         },
         "statChecks": {
           "type": "array",

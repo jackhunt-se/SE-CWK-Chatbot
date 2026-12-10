@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 1,
+  "id": "mission_decision",
+  "startNodeId": "decision",
+  "exits": [
+    "mission_success",
+    "change_of_heart",
+    "historical_conversation",
+    "captured"
+  ],
+  "defaults": {
+    "transitions": [
+      "admit_identity",
+      "submit_eligible",
+      "abandon_eligible",
+      "submit_blocked",
+      "abandon_blocked",
+      "return_to_history",
+      "review_orders",
+      "request_help"
+    ],
+    "fallback": {
+      "first": "Choose whether to submit your report, refuse your orders, or ask more questions.",
+      "repeated": "You can type 'submit my report', 'refuse my orders', or 'ask more questions'.",
+      "escape": "Type 'review my options' to consider your choice before proceeding."
+    }
+  },
+  "transitionTemplates": {
+    "admit_identity": {
+      "priority": 100,
+      "when": {
+        "intent": "admit_identity"
+      },
+      "effects": [],
+      "next": {
+        "type": "exit",
+        "id": "captured"
+      },
+      "exitMessage": {
+        "speaker": "narrator",
+        "text": "You reveal your identity before leaving the camp. Your cover is exposed.",
+        "type": "fictional_narration",
+        "sourceIds": []
+      }
+    },
+    "submit_eligible": {
+      "priority": 92,
+      "when": {
+        "intent": "submit_report",
+        "minimumClues": 2
+      },
+      "effects": [
+        {
+          "type": "set_flag",
+          "key": "submitted_report",
+          "value": true
+        }
+      ],
+      "next": {
+        "type": "exit",
+        "id": "mission_success"
+      },
+      "exitMessage": {
+        "speaker": "narrator",
+        "text": "You complete your intelligence report and send it to your superiors. Operation Red Shadow is complete.",
+        "type": "fictional_narration",
+        "sourceIds": []
+      }
+    },
+    "abandon_eligible": {
+      "priority": 91,
+      "when": {
+        "intent": "abandon_mission",
+        "minimumClues": 1,
+        "statChecks": [
+          {
+            "key": "trust",
+            "operator": "gte",
+            "value": 1
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "set_flag",
+          "key": "rejected_orders",
+          "value": true
+        }
+      ],
+      "next": {
+        "type": "exit",
+        "id": "change_of_heart"
+      },
+      "exitMessage": {
+        "speaker": "narrator",
+        "text": "You destroy the report. The orders you arrived with no longer determine the choice you make.",
+        "type": "fictional_narration",
+        "sourceIds": []
+      }
+    },
+    "submit_blocked": {
+      "priority": 82,
+      "when": {
+        "intent": "submit_report"
+      },
+      "effects": [],
+      "next": {
+        "type": "node",
+        "id": "need_intelligence"
+      }
+    },
+    "abandon_blocked": {
+      "priority": 81,
+      "when": {
+        "intent": "abandon_mission"
+      },
+      "effects": [],
+      "next": {
+        "type": "node",
+        "id": "need_reflection"
+      }
+    },
+    "return_to_history": {
+      "priority": 80,
+      "when": {
+        "intent": "return_to_history"
+      },
+      "effects": [],
+      "next": {
+        "type": "exit",
+        "id": "historical_conversation"
+      },
+      "exitMessage": {
+        "speaker": "narrator",
+        "text": "You set your orders aside for now and return to the conversation.",
+        "type": "fictional_narration",
+        "sourceIds": []
+      }
+    },
+    "review_orders": {
+      "priority": 77,
+      "when": {
+        "intent": "review_orders"
+      },
+      "effects": [],
+      "next": {
+        "type": "node",
+        "id": "reflect_on_orders"
+      }
+    },
+    "request_help": {
+      "priority": 70,
+      "when": {
+        "intent": "request_help"
+      },
+      "effects": [],
+      "next": {
+        "type": "node",
+        "id": "reflect_on_orders"
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "decision",
+      "message": {
+        "speaker": "narrator",
+        "text": "You are alone with your notes. Your orders demand an intelligence report, but your conversations have raised questions about the people you were sent to investigate. Will you submit your report, refuse your orders, or ask more questions?",
+        "type": "fictional_narration",
+        "sourceIds": []
+      },
+      "prompt": {
+        "id": "decision_prompt",
+        "expectedIntents": [
+          "submit_report",
+          "abandon_mission",
+          "return_to_history",
+          "review_orders"
+        ],
+        "acceptedTopics": []
+      },
+      "transitions": []
+    },
+    {
+      "id": "need_intelligence",
+      "message": {
+        "speaker": "narrator",
+        "text": "Your notes are not substantial enough to complete the assignment. You need two distinct intelligence discoveries. Return to the historical conversation and investigate further, or reconsider your orders.",
+        "type": "fictional_narration",
+        "sourceIds": []
+      },
+      "prompt": {
+        "id": "intelligence_prompt",
+        "expectedIntents": [
+          "submit_report",
+          "abandon_mission",
+          "return_to_history"
+        ],
+        "acceptedTopics": []
+      },
+      "transitions": []
+    },
+    {
+      "id": "need_reflection",
+      "message": {
+        "speaker": "narrator",
+        "text": "You hesitate. Rejecting your assignment would be a serious decision. Before committing, you need a stronger connection with Che and at least one meaningful historical discovery. You can return to the conversation.",
+        "type": "fictional_narration",
+        "sourceIds": []
+      },
+      "prompt": {
+        "id": "reflection_prompt",
+        "expectedIntents": [
+          "submit_report",
+          "abandon_mission",
+          "return_to_history"
+        ],
+        "acceptedTopics": []
+      },
+      "transitions": []
+    },
+    {
+      "id": "reflect_on_orders",
+      "message": {
+        "speaker": "narrator",
+        "text": "Your mission was to observe and report. You have also listened to Che's account of inequality, revolution and the cost of violence. Sending the report fulfils your assignment; rejecting it means choosing your conscience over your orders. The final decision is yours.",
+        "type": "fictional_narration",
+        "sourceIds": []
+      },
+      "prompt": {
+        "id": "review_orders_prompt",
+        "expectedIntents": [
+          "submit_report",
+          "abandon_mission",
+          "return_to_history"
+        ],
+        "acceptedTopics": []
+      },
+      "transitions": []
+    }
+  ]
+}

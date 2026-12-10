@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { getInitialState } from "./gameState.js";
+import { startStory } from "./storyCoordinator.js";
 
 const SESSION_TTL_MS = 60 * 60 * 1000; // 1 hour
 const MAX_SESSIONS = 500;
@@ -40,14 +40,20 @@ export function createSession(previousSessionId = null) {
   }
 
   const sessionId = randomUUID();
-  const state = getInitialState();
+  const story = startStory();
+  const state = story.state;
 
   sessions.set(sessionId, {
     state,
     expiresAt: Date.now() + SESSION_TTL_MS,
   });
 
-  return { sessionId, state };
+  return {
+    sessionId,
+    state,
+    messages: story.messages,
+    status: story.status,
+  };
 }
 
 /**

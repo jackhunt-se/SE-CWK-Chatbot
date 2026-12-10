@@ -1,0 +1,497 @@
+{
+  "schemaVersion": 1,
+  "id": "historical_conversation",
+  "startNodeId": "topic_hub",
+  "exits": ["mission_decision", "captured"],
+  "defaults": {
+    "transitions": [
+      "admit_identity",
+      "probe_sensitive",
+      "move_on",
+      "disagree",
+      "change_topic",
+      "early_life",
+      "revolution",
+      "ideology",
+      "methods"
+    ],
+    "fallback": {
+      "first": "Tell me what interests you, or ask about my past, the revolution, my beliefs, or armed struggle.",
+      "repeated": "You can say 'your travels', 'why you fight', 'your beliefs', or 'change topic'.",
+      "escape": "You can type 'move on' when you are ready to continue the mission."
+    }
+  },
+  "transitionTemplates": {
+    "admit_identity": {
+      "priority": 100,
+      "when": {"intent": "admit_identity"},
+      "effects": [],
+      "next": {"type": "exit", "id": "captured"},
+      "exitMessage": "You have told me who you are. We have nothing more to discuss."
+    },
+    "probe_sensitive": {
+      "priority": 90,
+      "when": {"intent": "probe_sensitive"},
+      "repeatableEffects": true,
+      "effects": [
+        {"type": "adjust_stat", "key": "suspicion", "amount": 1}
+      ],
+      "next": {"type": "node", "id": "military_warning"}
+    },
+    "move_on": {
+      "priority": 80,
+      "when": {"intent": "move_on"},
+      "effects": [],
+      "next": {"type": "exit", "id": "mission_decision"},
+      "exitMessage": "We have spoken at length. Now you must decide what to do with what you have heard."
+    },
+    "disagree": {
+      "priority": 77,
+      "when": {"intent": "disagree"},
+      "effects": [
+        {"type": "set_flag", "key": "challenged_che", "value": true}
+      ],
+      "next": {"type": "node", "id": "disagreement_response"}
+    },
+    "change_topic": {
+      "priority": 76,
+      "when": {"intent": "change_topic"},
+      "effects": [],
+      "next": {"type": "node", "id": "topic_hub"}
+    },
+    "early_life": {
+      "priority": 74,
+      "when": {"topic": "early_life", "negated": false},
+      "effects": [
+        {"type": "set_flag", "key": "discussed_early_life", "value": true}
+      ],
+      "next": {"type": "node", "id": "early_life_intro"}
+    },
+    "revolution": {
+      "priority": 73,
+      "when": {"topic": "revolution", "negated": false},
+      "effects": [
+        {"type": "set_flag", "key": "discussed_revolution", "value": true}
+      ],
+      "next": {"type": "node", "id": "revolution_intro"}
+    },
+    "ideology": {
+      "priority": 72,
+      "when": {"topic": "ideology", "negated": false},
+      "effects": [
+        {"type": "set_flag", "key": "discussed_ideology", "value": true}
+      ],
+      "next": {"type": "node", "id": "ideology_intro"}
+    },
+    "methods": {
+      "priority": 71,
+      "when": {
+        "topic": "revolutionary_methods",
+        "negated": false
+      },
+      "effects": [
+        {"type": "set_flag", "key": "discussed_methods", "value": true}
+      ],
+      "next": {"type": "node", "id": "methods_intro"}
+    }
+  },
+  "nodes": [
+    {
+      "id": "topic_hub",
+      "message": "There is much we could discuss. My life before Cuba, why we fight Batista, my beliefs, or the use of force. Where shall we begin?",
+      "prompt": {
+        "id": "choose_history_topic",
+        "expectedIntents": [
+          "express_interest",
+          "ask_question",
+          "disagree",
+          "probe_sensitive"
+        ],
+        "acceptedTopics": [
+          "early_life",
+          "revolution",
+          "ideology",
+          "revolutionary_methods"
+        ]
+      },
+      "omitDefaults": ["change_topic"],
+      "transitions": []
+    },
+    {
+      "id": "early_life_intro",
+      "message": {
+        "speaker": "che",
+        "text": "I was born in Rosario, Argentina, and trained as a doctor. But travelling across Latin America showed me lives very different from my own. Would you like to hear how those experiences changed me?",
+        "type": "fictional_reconstruction",
+        "sourceIds": [
+          "pbs_che_biography",
+          "encyclopedia_che_biography"
+        ]
+      },
+      "prompt": {
+        "id": "early_life_question",
+        "expectedIntents": [
+          "ask_followup",
+          "ask_question",
+          "disagree"
+        ],
+        "acceptedTopics": [
+          "early_life",
+          "revolution",
+          "ideology",
+          "revolutionary_methods"
+        ]
+      },
+      "omitDefaults": ["early_life"],
+      "transitions": [
+        {
+          "id": "early_life_followup",
+          "priority": 79,
+          "when": {"intent": "ask_followup"},
+          "effects": [
+            {"type": "add_clue", "clueId": "guatemala_1954"}
+          ],
+          "next": {"type": "node", "id": "early_life_detail"}
+        }
+      ],
+      "fallback": {
+        "first": "Ask me to tell you more, choose another subject, or say 'move on'."
+      }
+    },
+    {
+      "id": "early_life_detail",
+      "message": {
+        "speaker": "che",
+        "text": "In Guatemala I saw the elected government of Jacobo Árbenz overthrown in 1954. That experience sharpened my belief that outside power could crush attempts at reform. I later met Fidel Castro in Mexico and joined his expedition to Cuba.",
+        "type": "fictional_reconstruction",
+        "sourceIds": [
+          "pbs_che_biography",
+          "encyclopedia_che_biography"
+        ]
+      },
+      "prompt": {
+        "id": "early_life_detail_question",
+        "expectedIntents": [
+          "ask_question",
+          "disagree",
+          "change_topic"
+        ],
+        "acceptedTopics": [
+          "early_life",
+          "revolution",
+          "ideology",
+          "revolutionary_methods"
+        ]
+      },
+      "omitDefaults": ["early_life"],
+      "transitions": [],
+      "fallback": {
+        "first": "That is the part of my journey I can explain for now. Ask about another subject or say 'change topic'."
+      }
+    },
+    {
+      "id": "revolution_intro",
+      "message": {
+        "speaker": "che",
+        "text": "We are fighting the dictatorship of Fulgencio Batista. People have reasons of their own for joining this struggle; mine include opposition to injustice and the belief that Cuba should determine its future. Do you want to know more?",
+        "type": "fictional_reconstruction",
+        "sourceIds": [
+          "pbs_che_biography",
+          "psu_comandante_che"
+        ]
+      },
+      "prompt": {
+        "id": "revolution_question",
+        "expectedIntents": [
+          "ask_followup",
+          "ask_question",
+          "disagree"
+        ],
+        "acceptedTopics": [
+          "early_life",
+          "revolution",
+          "ideology",
+          "revolutionary_methods"
+        ]
+      },
+      "omitDefaults": ["revolution"],
+      "transitions": [
+        {
+          "id": "revolution_followup",
+          "priority": 79,
+          "when": {"intent": "ask_followup"},
+          "effects": [
+            {"type": "add_clue", "clueId": "revolution_motives"}
+          ],
+          "next": {"type": "node", "id": "revolution_detail"}
+        }
+      ],
+      "fallback": {
+        "first": "You can ask me to explain further, question my view, or choose another subject."
+      }
+    },
+    {
+      "id": "revolution_detail",
+      "message": {
+        "speaker": "che",
+        "text": "I joined Fidel's expedition in Mexico. We came to Cuba in 1956, and the struggle since then has demanded more than courage. It has demanded sacrifices. But the purpose cannot simply be to replace one ruler with another.",
+        "type": "fictional_reconstruction",
+        "sourceIds": [
+          "pbs_che_biography",
+          "psu_comandante_che"
+        ]
+      },
+      "prompt": {
+        "id": "revolution_detail_question",
+        "expectedIntents": [
+          "ask_question",
+          "disagree",
+          "change_topic"
+        ],
+        "acceptedTopics": [
+          "early_life",
+          "revolution",
+          "ideology",
+          "revolutionary_methods"
+        ]
+      },
+      "omitDefaults": ["revolution"],
+      "transitions": [],
+      "fallback": {
+        "first": "We can discuss my beliefs, my earlier travels, or the use of force. Say 'change topic' for a reminder."
+      }
+    },
+    {
+      "id": "ideology_intro",
+      "message": {
+        "speaker": "che",
+        "text": "I believe that poverty and exploitation are not inevitable. A political struggle must also ask who owns the land, who benefits from labour, and who is left without a voice. You may disagree with my answer to those questions.",
+        "type": "fictional_reconstruction",
+        "sourceIds": ["psu_comandante_che"]
+      },
+      "prompt": {
+        "id": "ideology_question",
+        "expectedIntents": [
+          "ask_followup",
+          "ask_question",
+          "disagree"
+        ],
+        "acceptedTopics": [
+          "early_life",
+          "revolution",
+          "ideology",
+          "revolutionary_methods"
+        ]
+      },
+      "omitDefaults": ["ideology"],
+      "transitions": [
+        {
+          "id": "ideology_followup",
+          "priority": 79,
+          "when": {"intent": "ask_followup"},
+          "effects": [
+            {"type": "add_clue", "clueId": "political_vision"}
+          ],
+          "next": {"type": "node", "id": "ideology_detail"}
+        }
+      ],
+      "fallback": {
+        "first": "If you want more detail, say 'tell me more', or challenge my argument."
+      }
+    },
+    {
+      "id": "ideology_detail",
+      "message": {
+        "speaker": "che",
+        "text": "The overthrow of Árbenz in Guatemala left a deep impression on me. It showed how difficult reform could be when powerful interests stood against it. I want a society where working people have greater control over their lives, though the road to such a society is contested.",
+        "type": "fictional_reconstruction",
+        "sourceIds": [
+          "pbs_che_biography",
+          "psu_comandante_che"
+        ]
+      },
+      "prompt": {
+        "id": "ideology_detail_question",
+        "expectedIntents": [
+          "ask_question",
+          "disagree",
+          "change_topic"
+        ],
+        "acceptedTopics": [
+          "early_life",
+          "revolution",
+          "ideology",
+          "revolutionary_methods"
+        ]
+      },
+      "omitDefaults": ["ideology"],
+      "transitions": [],
+      "fallback": {
+        "first": "You can challenge those ideas, choose another subject, or move on with your mission."
+      }
+    },
+    {
+      "id": "methods_intro",
+      "message": {
+        "speaker": "che",
+        "text": "You question the use of arms. You should. Taking up a weapon is a serious choice, with consequences for people on every side. I believe Batista's dictatorship has made armed resistance necessary, but that does not make its cost disappear.",
+        "type": "fictional_reconstruction",
+        "sourceIds": ["psu_comandante_che"]
+      },
+      "prompt": {
+        "id": "methods_question",
+        "expectedIntents": [
+          "ask_followup",
+          "ask_question",
+          "disagree"
+        ],
+        "acceptedTopics": [
+          "early_life",
+          "revolution",
+          "ideology",
+          "revolutionary_methods"
+        ]
+      },
+      "omitDefaults": ["methods"],
+      "transitions": [
+        {
+          "id": "methods_followup",
+          "priority": 79,
+          "when": {"intent": "ask_followup"},
+          "effects": [
+            {
+              "type": "set_flag",
+              "key": "considered_cost_of_violence",
+              "value": true
+            }
+          ],
+          "next": {"type": "node", "id": "methods_detail"}
+        }
+      ],
+      "fallback": {
+        "first": "You can say 'tell me more', disagree, or ask about another subject."
+      }
+    },
+    {
+      "id": "methods_detail",
+      "message": "If you ask whether every use of force is justified, my answer cannot be yes. We should be judged by what we do as well as by what we claim to seek. You are free to question that judgement.",
+      "prompt": {
+        "id": "methods_detail_question",
+        "expectedIntents": [
+          "ask_question",
+          "disagree",
+          "change_topic"
+        ],
+        "acceptedTopics": [
+          "early_life",
+          "revolution",
+          "ideology",
+          "revolutionary_methods"
+        ]
+      },
+      "omitDefaults": ["methods"],
+      "transitions": [],
+      "fallback": {
+        "first": "We can disagree without ending the conversation. Choose another topic, or say 'move on'."
+      }
+    },
+    {
+      "id": "disagreement_response",
+      "message": "You do not have to agree with me. Is it the political aims of the revolution, or the use of force, that you object to? I would rather hear your argument than demand your approval.",
+      "prompt": {
+        "id": "disagreement_question",
+        "expectedIntents": [
+          "ask_question",
+          "express_interest",
+          "change_topic"
+        ],
+        "acceptedTopics": [
+          "early_life",
+          "revolution",
+          "ideology",
+          "revolutionary_methods"
+        ]
+      },
+      "omitDefaults": ["disagree"],
+      "transitions": [],
+      "fallback": {
+        "first": "You could ask about my beliefs or armed struggle, or change topic."
+      }
+    },
+    {
+      "id": "military_warning",
+      "message": "You keep asking about confidential positions. I will discuss our political aims, not disclose where our people are stationed. Why do you keep asking?",
+      "prompt": {
+        "id": "military_warning_question",
+        "expectedIntents": [
+          "apologise",
+          "withdraw_question",
+          "explain_curiosity",
+          "probe_sensitive"
+        ],
+        "acceptedTopics": []
+      },
+      "omitDefaults": [
+        "move_on",
+        "change_topic",
+        "disagree",
+        "early_life",
+        "revolution",
+        "ideology",
+        "methods"
+      ],
+      "transitions": [
+        {
+          "id": "probe_capture",
+          "priority": 95,
+          "when": {
+            "intent": "probe_sensitive",
+            "statChecks": [
+              {
+                "key": "suspicion",
+                "operator": "gte",
+                "value": 2
+              }
+            ]
+          },
+          "repeatableEffects": true,
+          "effects": [
+            {
+              "type": "adjust_stat",
+              "key": "suspicion",
+              "amount": 1
+            }
+          ],
+          "next": {"type": "exit", "id": "captured"},
+          "exitMessage": "You have pressed me for confidential information too often. I can no longer trust your explanation."
+        },
+        {
+          "id": "apologise",
+          "priority": 83,
+          "when": {"intent": "apologise"},
+          "effects": [],
+          "next": {"type": "node", "id": "topic_hub"}
+        },
+        {
+          "id": "withdraw",
+          "priority": 82,
+          "when": {"intent": "withdraw_question"},
+          "effects": [],
+          "next": {"type": "node", "id": "topic_hub"}
+        },
+        {
+          "id": "explain",
+          "priority": 81,
+          "when": {"intent": "explain_curiosity"},
+          "effects": [],
+          "next": {"type": "node", "id": "topic_hub"}
+        }
+      ],
+      "fallback": {
+        "first": "You can apologise, withdraw the question, or explain why you asked.",
+        "repeated": "Say 'sorry' or 'forget I asked' to return to our discussion.",
+        "escape": "I will not reveal our positions. Say 'sorry' to return to other subjects."
+      }
+    }
+  ]
+}
