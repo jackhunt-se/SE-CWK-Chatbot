@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
-import OnlineStatus from "./components/OnlineStatus";
 
 const API_URL = "http://localhost:3001/api/chat";
 
@@ -12,29 +11,193 @@ const INITIAL_STATE = {
 };
 
 /**
- * Displays the current gameplay statistics.
+ * Displays mission progress using three consistent indicators.
  *
- * @param {{ gameState: object }} props - Current game state.
- * @returns {import("react").JSX.Element} Gameplay status panel.
+ * Cover risk reaches maximum when the player's identity is exposed,
+ * even if the numerical suspicion threshold was not reached.
+ *
+ * @param {{ gameState: object }} props - Public gameplay state.
+ * @returns {import("react").JSX.Element} Gameplay HUD.
  */
 function GameStatus({ gameState }) {
+  const suspicion = Math.min(
+    3,
+    Math.max(0, gameState.suspicion ?? 0)
+  );
+
+  const exposed = gameState.ending === "captured";
+  const coverRisk = exposed ? 3 : suspicion;
+  const trust = gameState.trust >= 1 ? 1 : 0;
+  const intelligence = Math.min(
+    2,
+    Math.max(0, gameState.clueCount ?? 0)
+  );
+
+  const metrics = [
+    {
+      id: "risk",
+      label: "Cover risk",
+      value: coverRisk,
+      max: 3,
+      status: exposed
+        ? "Exposed"
+        : ["Clear", "Guarded", "Critical", "Exposed"][coverRisk],
+    },
+    {
+      id: "trust",
+      label: "Trust",
+      value: trust,
+      max: 1,
+      status: trust ? "Established" : "Unproven",
+    },
+    {
+      id: "intel",
+      label: "Intelligence",
+      value: intelligence,
+      max: 2,
+      status: `${intelligence} / 2`,
+    },
+  ];
+
   return (
-    <div className="game-status">
-      <div className="stat">
-        <span>Suspicion</span>
-        <strong>{gameState.suspicion} / 3</strong>
-      </div>
+    <div className="mission-hud">
+      {metrics.map((metric) => (
+        <div
+          className={`mission-hud__item mission-hud__item--${metric.id}`}
+          key={metric.id}
+        >
+          <div className="mission-hud__heading">
+            <span>{metric.label}</span>
+            <strong>{metric.status}</strong>
+          </div>
 
-      <div className="stat">
-        <span>Trust</span>
-        <strong>{gameState.trust}</strong>
-      </div>
-
-      <div className="stat">
-        <span>Intelligence</span>
-        <strong>{gameState.clueCount} / 2</strong>
-      </div>
+          <div
+            className="mission-hud__track"
+            role="meter"
+            aria-label={metric.label}
+            aria-valuemin={0}
+            aria-valuemax={metric.max}
+            aria-valuenow={metric.value}
+            aria-valuetext={metric.status}
+          >
+            <div
+              className="mission-hud__fill"
+              style={{
+                width: `${(metric.value / metric.max) * 100}%`,
+              }}
+            />
+          </div>
+        </div>
+      ))}
     </div>
+  );
+}
+
+/**
+ * Determines the character panel's visual tone from public game state.
+ *
+ * Suspicion takes priority over trust because the player may have
+ * earned Che's confidence while also behaving suspiciously.
+ *
+ * @param {object} gameState - Public gameplay state.
+ * @returns {{ id: string, label: string }} Visual tone.
+ */
+function getCharacterMood(gameState) {
+  if (gameState.ending === "captured") {
+    return {
+      id: "exposed",
+      label: "Cover exposed",
+    };
+  }
+
+  if (gameState.suspicion >= 2) {
+    return {
+      id: "stern",
+      label: "Highly suspicious",
+    };
+  }
+
+  if (gameState.suspicion >= 1) {
+    return {
+      id: "guarded",
+      label: "Guarded",
+    };
+  }
+
+  if (gameState.trust >= 1) {
+    return {
+      id: "receptive",
+      label: "Receptive",
+    };
+  }
+
+  return {
+    id: "neutral",
+    label: "Neutral",
+  };
+}
+
+/**
+ * Displays Che's portrait area and the gameplay indicators.
+ *
+ * @param {{ gameState: object }} props - Public gameplay state.
+ * @returns {import("react").JSX.Element} Character panel.
+ */
+function CharacterPanel({ gameState }) {
+  const mood = getCharacterMood(gameState);
+
+  return (
+    <aside
+      className="character-panel"
+      data-mood={mood.id}
+      aria-label="Che Guevara and gameplay information"
+    >
+      <div className="character-panel__heading">
+        <h2>
+          Ernesto <span>“Che” Guevara</span>
+        </h2>
+        <p>Cuba · 1958</p>
+      </div>
+
+      <div
+        className="portrait-frame"
+        role="img"
+        aria-label="Character portrait placeholder"
+      >
+        <span
+          className="portrait-frame__star"
+          aria-hidden="true"
+        >
+          ★
+        </span>
+
+        <span
+          className="portrait-frame__name"
+          aria-hidden="true"
+        >
+          CHE
+        </span>
+
+        <span
+          className="portrait-frame__caption"
+          aria-hidden="true"
+        >
+          Character artwork to be added
+        </span>
+      </div>
+
+      <div className="character-panel__mood">
+        <strong className="character-panel__mood-value">
+          <span
+            className="character-panel__mood-dot"
+            aria-hidden="true"
+          />
+          {mood.label}
+        </strong>
+      </div>
+
+      <GameStatus gameState={gameState} />
+    </aside>
   );
 }
 
@@ -88,7 +251,38 @@ function App() {
   const [error, setError] = useState("");
   const [sessionId, setSessionId] = useState(null);
   const [isStarting, setIsStarting] = useState(false);
-  
+  const messageListRef = useRef(null);
+  const messageInputRef = useRef(null);
+
+/**
+ * Keep the conversation scrolled to its newest messages.
+ * Only the chat area scrolls, not the whole page.
+ */
+useEffect(() => {
+  const messageList = messageListRef.current;
+
+  if (messageList) {
+    messageList.scrollTop = messageList.scrollHeight;
+  }
+}, [messages, isLoading]);
+
+/**
+ * Restore keyboard focus after a response and at mission start.
+ * React must first re-enable the input after loading finishes.
+ */
+useEffect(() => {
+  if (
+    started &&
+    !isLoading &&
+    !isStarting &&
+    !gameState.ending
+  ) {
+    messageInputRef.current?.focus({
+      preventScroll: true,
+    });
+  }
+}, [started, isLoading, isStarting, gameState.ending]);
+
 /**
  * Starts a new mission using a server-managed game session.
  *
@@ -232,9 +426,7 @@ async function startMission() {
     <main className="app">
       <header className="app-header">
         <div>
-          <p className="eyebrow">Historical Espionage Experience</p>
           <h1>Operation: Red Shadow</h1>
-          <p>Mission Conversation</p>
         </div>
 
         {started && (
@@ -290,22 +482,25 @@ async function startMission() {
         </section>
       ) : (
         <section className="game-layout">
-          <GameStatus gameState={gameState} />
+          <CharacterPanel gameState={gameState} />
 
           <div className="chat-panel">
             <div className="chat-heading">
               <div>
-                <h2>Conversation with Che</h2>
+                <h2>Field Conversation</h2>
                 <p>
                   Ask questions carefully. Your words may affect
                   the mission.
                 </p>
               </div>
-
-              <OnlineStatus />
             </div>
 
-            <div className="messages" aria-live="polite">
+            <div
+              ref={messageListRef}
+              className="messages"
+              aria-live="polite"
+              aria-relevant="additions"
+            >
               {messages.map((message, index) => (
                 <ChatMessage
                   key={index}
@@ -354,6 +549,7 @@ async function startMission() {
 
               <div className="input-row">
                 <input
+                  ref={messageInputRef}
                   id="player-message"
                   type="text"
                   value={input}

@@ -1,8 +1,18 @@
-/* Base document styles */
+/* Shared visual foundations for Operation Red Shadow */
 :root {
-  font-family: Arial, Helvetica, sans-serif;
-  color: #f0eee5;
-  background: #171d17;
+  --font-reading: "Libre Baskerville", Georgia, serif;
+  --font-interface: "IBM Plex Mono", "Courier New", monospace;
+
+  --color-forest: #17221a;
+  --color-olive: #303c2d;
+  --color-paper: #e8ddc4;
+  --color-brass: #c3a16c;
+  --color-alert: #ad594d;
+
+  font-family: var(--font-reading);
+  color: var(--color-paper);
+  background: var(--color-forest);
+
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -16,9 +26,23 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+
+  background-color: #101811;
+  background-image:
+    linear-gradient(
+      rgb(9 17 11 / 35%),
+      rgb(9 17 11 / 60%)
+    ),
+    url("/camp-forest.png");
+
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
 }
