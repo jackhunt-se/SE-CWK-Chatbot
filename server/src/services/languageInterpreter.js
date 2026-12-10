@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { normaliseInput } from "./intentMatcher.js";
+import { normaliseInput } from "./textNormaliser.js";
 
 const catalogue = JSON.parse(
   readFileSync(

@@ -232,7 +232,7 @@ async function startMission() {
       <header className="app-header">
         <div>
           <p className="eyebrow">Historical Espionage Experience</p>
-          <h1>PLACEHOLDER GAME NAME</h1>
+          <h1>Operation: Red Shadow</h1>
           <p>Mission Conversation</p>
         </div>
 
