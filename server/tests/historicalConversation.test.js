@@ -197,3 +197,56 @@ test("players can finish the historical conversation", () => {
   assert.equal(result.state.exitId, "mission_decision");
   assert.match(result.message.text, /decide/i);
 });
+
+test("yes continues the early-life answer", () => {
+  const result = play("Where were you born?", "yes");
+
+  assert.equal(result.state.nodeId, "early_life_detail");
+  assert.ok(result.state.clues.includes("guatemala_1954"));
+});
+
+test("no declines the early-life answer without a reward", () => {
+  const result = play("Where were you born?", "no thanks");
+
+  assert.equal(result.state.nodeId, "topic_hub");
+  assert.deepEqual(result.state.clues, []);
+});
+
+test("yes continues the revolution answer", () => {
+  const result = play("Why are you fighting?", "yeah");
+
+  assert.equal(result.state.nodeId, "revolution_detail");
+  assert.ok(result.state.clues.includes("revolution_motives"));
+});
+
+test("no returns from the revolution answer", () => {
+  const result = play("Why are you fighting?", "no");
+
+  assert.equal(result.state.nodeId, "topic_hub");
+  assert.deepEqual(result.state.clues, []);
+});
+
+test("yes at a non-yes-no prompt does not advance", () => {
+  const result = play("yes");
+
+  assert.equal(result.state.nodeId, "topic_hub");
+  assert.equal(result.state.fallbackCount, 1);
+  assert.deepEqual(result.state.clues, []);
+});
+
+test("repeated yes cannot award the same clue twice", () => {
+  const result = play(
+    "Where were you born?",
+    "yes",
+    "change topic",
+    "Where were you born?",
+    "yes"
+  );
+
+  assert.equal(
+    result.state.clues.filter(
+      (clue) => clue === "guatemala_1954"
+    ).length,
+    1
+  );
+});

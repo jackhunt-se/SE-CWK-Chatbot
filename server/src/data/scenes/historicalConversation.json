@@ -133,7 +133,9 @@
         "expectedIntents": [
           "ask_followup",
           "ask_question",
-          "disagree"
+          "disagree",
+          "affirm",
+          "decline"
         ],
         "acceptedTopics": [
           "early_life",
@@ -147,11 +149,48 @@
         {
           "id": "early_life_followup",
           "priority": 79,
-          "when": {"intent": "ask_followup"},
+          "when": {
+            "intent": "ask_followup"
+          },
           "effects": [
-            {"type": "add_clue", "clueId": "guatemala_1954"}
+            {
+              "type": "add_clue",
+              "clueId": "guatemala_1954"
+            }
           ],
-          "next": {"type": "node", "id": "early_life_detail"}
+          "next": {
+            "type": "node",
+            "id": "early_life_detail"
+          }
+        },
+        {
+          "id": "early_life_affirm",
+          "priority": 78,
+          "when": {
+            "intent": "affirm"
+          },
+          "effects": [
+            {
+              "type": "add_clue",
+              "clueId": "guatemala_1954"
+            }
+          ],
+          "next": {
+            "type": "node",
+            "id": "early_life_detail"
+          }
+        },
+        {
+          "id": "early_life_decline",
+          "priority": 75,
+          "when": {
+            "intent": "decline"
+          },
+          "effects": [],
+          "next": {
+            "type": "node",
+            "id": "topic_hub"
+          }
         }
       ],
       "fallback": {
@@ -205,7 +244,9 @@
         "expectedIntents": [
           "ask_followup",
           "ask_question",
-          "disagree"
+          "disagree",
+          "affirm",
+          "decline"
         ],
         "acceptedTopics": [
           "early_life",
@@ -219,11 +260,48 @@
         {
           "id": "revolution_followup",
           "priority": 79,
-          "when": {"intent": "ask_followup"},
+          "when": {
+            "intent": "ask_followup"
+          },
           "effects": [
-            {"type": "add_clue", "clueId": "revolution_motives"}
+            {
+              "type": "add_clue",
+              "clueId": "revolution_motives"
+            }
           ],
-          "next": {"type": "node", "id": "revolution_detail"}
+          "next": {
+            "type": "node",
+            "id": "revolution_detail"
+          }
+        },
+        {
+          "id": "revolution_affirm",
+          "priority": 78,
+          "when": {
+            "intent": "affirm"
+          },
+          "effects": [
+            {
+              "type": "add_clue",
+              "clueId": "revolution_motives"
+            }
+          ],
+          "next": {
+            "type": "node",
+            "id": "revolution_detail"
+          }
+        },
+        {
+          "id": "revolution_decline",
+          "priority": 75,
+          "when": {
+            "intent": "decline"
+          },
+          "effects": [],
+          "next": {
+            "type": "node",
+            "id": "topic_hub"
+          }
         }
       ],
       "fallback": {

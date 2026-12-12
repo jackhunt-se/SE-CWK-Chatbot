@@ -276,6 +276,39 @@
       ]
     },
     {
+      "id": "affirm",
+      "priority": 72,
+      "exact": true,
+      "phrases": [
+        "yes",
+        "yas",
+        "please",
+        "yeah",
+        "yep",
+        "yessir",
+        "yes please",
+        "sure",
+        "please do",
+        "of course"
+      ]
+    },
+    {
+      "id": "decline",
+      "priority": 72,
+      "exact": true,
+      "phrases": [
+        "no",
+        "naw",
+        "nah",
+        "nope",
+        "i'm good",
+        "no thanks",
+        "no thank you",
+        "not now",
+        "not really"
+      ]
+    },
+    {
       "id": "change_topic",
       "priority": 65,
       "exact": true,
