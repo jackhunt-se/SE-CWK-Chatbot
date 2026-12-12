@@ -183,13 +183,11 @@ Manual checks should also include:
 - Testing keyboard navigation, visible focus and small/large browser widths.
 - Testing the error shown if the backend stops or a session expires.
 
-The coursework report should record test **method, input, expected result, actual result and evidence**, rather than relying only on a passing test count.
-
 ## Historical material and research
 
 The storyline is a fictional learning experience, not a representation of historically documented conversations. The dialogue explores Che Guevara's early life, travels, political beliefs, role in the Cuban Revolution and controversies. Research references and supporting notes are maintained in [`docs/research-sources.md`](docs/research-sources.md).
 
-Reference identifiers within dialogue content support traceability, but **automated JSON validation is not a historical fact check**. Historical claims and source mappings should be reviewed by the team before submission.
+Reference identifiers within dialogue content support traceability, but **automated JSON validation is not a historical fact check**.
 
 ## Current limitations
 
@@ -202,7 +200,7 @@ Reference identifiers within dialogue content support traceability, but **automa
 
 The application was developed as group Software Engineering coursework using Git and GitHub for version control. The core conversational functionality uses structured dialogue and application logic rather than a runtime generative AI service.
 
-**AI-assisted development tools, including ChatGPT, were used for explanation, planning, programming suggestions, debugging, testing ideas and documentation support.** The submitted implementation and coursework evidence must be reviewed and validated by the team. Refer to the group report for the full acknowledgement of AI use and individual contributions.
+**AI-assisted development tools, including ChatGPT, were used for explanation, planning, programming suggestions, debugging, testing ideas and documentation support.**
 
 ## Team
 
