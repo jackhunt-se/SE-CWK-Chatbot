@@ -55,11 +55,12 @@ function isNegated(input, intent) {
       /\bnot (?:here|coming) to help\b/.test(input)
     );
   }
-
+  
   if (intent === "express_interest") {
     return (
       /\b(?:not|never) interested\b/.test(input) ||
-      /\bdo not want to (?:learn|understand|know)\b/.test(input)
+      /\bdo not want to (?:learn|understand|know|talk about|discuss|hear about)\b/.test(input) ||
+      /\b(?:do not|never) care about\b/.test(input)
     );
   }
 

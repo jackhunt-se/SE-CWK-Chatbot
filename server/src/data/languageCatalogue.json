@@ -7,7 +7,9 @@
         "why you fight",
         "why are you fighting",
         "batista",
-        "fighting in cuba"
+        "fighting in cuba",
+        "why do you fight",
+        "how did you become a revolutionary"
       ]
     },
     {
@@ -31,7 +33,10 @@
         "communism",
         "inequality",
         "political ideas",
-        "your politics"
+        "your politics",
+        "what do you believe",
+        "what do you believe in",
+        "political aims"
       ]
     },
     {
@@ -39,7 +44,9 @@
       "phrases": [
         "violence",
         "armed struggle",
-        "guerrilla warfare"
+        "guerrilla warfare",
+        "use of force",
+        "armed conflict"
       ]
     }
   ],
@@ -233,7 +240,12 @@
         "complete my mission",
         "file my report",
         "i want to submit my report",
-        "i will submit my report"
+        "i will submit my report",
+        "submit the report",
+        "submit your report",
+        "send the report",
+        "send your report",
+        "i will send my report"
       ]
     },
     {
@@ -248,7 +260,9 @@
         "i refuse to send my report",
         "i will not submit my report",
         "i will not send my report",
-        "i will not send the report"
+        "i will not send the report",
+        "refuse your orders",
+        "i refuse my orders"
       ]
     },
     {
@@ -261,7 +275,9 @@
         "return to discussion",
         "talk more",
         "i need more information",
-        "i want to learn more"
+        "i want to learn more",
+        "return to the conversation",
+        "investigate further"
       ]
     },
     {

@@ -249,3 +249,32 @@ test("every ending includes a historical debrief and sources", () => {
     )
   );
 });
+
+test("players can use the mission choices described by the narrator", () => {
+  const submit = play(
+    "skip introduction",
+    "move on",
+    "submit your report"
+  );
+
+  assert.equal(submit.state.nodeId, "need_intelligence");
+
+  const refuse = play(
+    "skip introduction",
+    "move on",
+    "refuse your orders"
+  );
+
+  assert.equal(refuse.state.nodeId, "need_reflection");
+
+  const returnToHistory = play(
+    "skip introduction",
+    "move on",
+    "return to the conversation"
+  );
+
+  assert.equal(
+    returnToHistory.state.sceneId,
+    "historical_conversation"
+  );
+});

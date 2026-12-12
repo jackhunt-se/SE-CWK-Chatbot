@@ -225,3 +225,47 @@ for (const entry of cases) {
     entry.expected
   );
 }
+
+test("recognises topics using Che's own conversational wording", () => {
+  const cases = [
+    ["Why do you fight?", "revolution"],
+    ["What do you believe?", "ideology"],
+    ["the use of force", "revolutionary_methods"],
+    ["political aims", "ideology"],
+  ];
+
+  for (const [input, expectedTopic] of cases) {
+    const result = interpretMessage(input);
+
+    assert.equal(result.status, "matched", input);
+    assert.equal(result.topic, expectedTopic, input);
+  }
+});
+
+test("recognises mission choices using the narrator's wording", () => {
+  const cases = [
+    ["submit your report", "submit_report"],
+    ["refuse your orders", "abandon_mission"],
+    ["return to the conversation", "return_to_history"],
+  ];
+
+  for (const [input, expectedIntent] of cases) {
+    const result = interpretMessage(input);
+
+    assert.equal(result.intent, expectedIntent, input);
+  }
+});
+
+test("refusing a topic does not count as expressing interest", () => {
+  const messages = [
+    "I don't want to talk about the revolution",
+    "I don't care about the revolution",
+  ];
+
+  for (const message of messages) {
+    const result = interpretMessage(message);
+
+    assert.equal(result.topic, "revolution");
+    assert.equal(result.negated, true);
+  }
+});

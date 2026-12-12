@@ -250,3 +250,29 @@ test("repeated yes cannot award the same clue twice", () => {
     1
   );
 });
+
+test("natural topic questions lead to the correct historical scenes", () => {
+  const cases = [
+    ["Why do you fight?", "revolution_intro"],
+    ["What do you believe?", "ideology_intro"],
+    ["the use of force", "methods_intro"],
+  ];
+
+  for (const [message, expectedNode] of cases) {
+    const result = play(message);
+
+    assert.equal(result.state.nodeId, expectedNode, message);
+  }
+});
+
+test("declining a topic does not force the player into it", () => {
+  const result = play(
+    "I don't want to talk about the revolution"
+  );
+
+  assert.equal(result.state.nodeId, "topic_hub");
+  assert.equal(
+    result.state.flags.discussed_revolution,
+    undefined
+  );
+});
