@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 
 import { processStoryMessage } from "../services/storyCoordinator.js";
@@ -7,6 +6,11 @@ import {
   getSession,
   saveSession,
 } from "../services/sessionStore.js";
+
+import {
+  getSuggestedReplies,
+  getSuggestionHint,
+} from "../services/suggestionService.js";
 
 const router = Router();
 
@@ -59,6 +63,8 @@ function publicResult(result) {
     messages,
     state: publicState(result.state),
     status: result.status,
+    suggestedReplies: getSuggestedReplies(result.state),
+    suggestionHint: getSuggestionHint(result.state),
     ...(result.endingInfo
       ? { endingInfo: result.endingInfo }
       : {}),

@@ -1,0 +1,85 @@
+{
+  "first_encounter": {
+    "arrival": [
+      { "label": "I want to help", "message": "i want to help" },
+      { "label": "Ask about Che's travels", "message": "your travels" },
+      { "label": "Skip introductions", "message": "skip introduction" }
+    ],
+    "ask_help_motive": [
+      { "label": "I've seen people suffer", "message": "people are suffering" },
+      { "label": "Ask about the revolution", "message": "the revolution" }
+    ],
+    "ask_interest": [
+      { "label": "Why do you fight?", "message": "why are you fighting" },
+      { "label": "Your beliefs", "message": "your beliefs" }
+    ],
+    "ask_disagreement": [
+      { "label": "Political beliefs", "message": "your beliefs" },
+      { "label": "Armed struggle", "message": "armed struggle" }
+    ],
+    "offer_topics": [
+      { "label": "Your travels", "message": "your travels" },
+      { "label": "Your beliefs", "message": "your beliefs" },
+      { "label": "The revolution", "message": "the revolution" },
+      { "label": "You choose", "message": "you choose" }
+    ],
+    "cover_challenge": [
+      { "label": "Apologise", "message": "sorry" },
+      { "label": "Withdraw the question", "message": "forget i asked" }
+    ],
+    "guarded_response": [
+      { "label": "I want to help", "message": "i want to help" },
+      { "label": "Ask about the revolution", "message": "the revolution" }
+    ]
+  },
+  "historical_conversation": {
+    "_default": [
+      { "label": "Change topic", "message": "change topic" },
+      { "label": "Consider my orders", "message": "move on" }
+    ],
+    "topic_hub": [
+      { "label": "Che's past", "message": "your travels" },
+      { "label": "The revolution", "message": "the revolution" },
+      { "label": "His beliefs", "message": "your beliefs" },
+      { "label": "Armed struggle", "message": "armed struggle" },
+      { "label": "Consider my orders", "message": "move on" }
+    ],
+    "early_life_intro": [
+      { "label": "Tell me more", "message": "tell me more" },
+      { "label": "Change topic", "message": "change topic" },
+      { "label": "Consider my orders", "message": "move on" }
+    ],
+    "revolution_intro": [
+      { "label": "Tell me more", "message": "tell me more" },
+      { "label": "Change topic", "message": "change topic" },
+      { "label": "Consider my orders", "message": "move on" }
+    ],
+    "ideology_intro": [
+      { "label": "Tell me more", "message": "tell me more" },
+      { "label": "Change topic", "message": "change topic" },
+      { "label": "Consider my orders", "message": "move on" }
+    ],
+    "methods_intro": [
+      { "label": "Tell me more", "message": "tell me more" },
+      { "label": "Change topic", "message": "change topic" },
+      { "label": "Consider my orders", "message": "move on" }
+    ],
+    "disagreement_response": [
+      { "label": "The political aims", "message": "your beliefs" },
+      { "label": "The use of force", "message": "armed struggle" },
+      { "label": "Consider my orders", "message": "move on" }
+    ],
+    "military_warning": [
+      { "label": "Apologise", "message": "sorry" },
+      { "label": "Withdraw the question", "message": "forget i asked" }
+    ]
+  },
+  "mission_decision": {
+    "_default": [
+      { "label": "Submit my report", "message": "submit my report" },
+      { "label": "Refuse my orders", "message": "refuse my orders" },
+      { "label": "Ask more questions", "message": "ask more questions" },
+      { "label": "Review my options", "message": "review my options" }
+    ]
+  }
+}

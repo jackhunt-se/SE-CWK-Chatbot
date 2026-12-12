@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
+import SuggestedReplies from "./components/SuggestedReplies.jsx";
 import cheNeutral from "./assets/che/che-neutral.png";
 import cheReceptive from "./assets/che/che-receptive.png";
 import cheGuarded from "./assets/che/che-guarded.png";
@@ -150,7 +151,7 @@ function CharacterPanel({ gameState }) {
         <img
           className="portrait-frame__image"
           src={portraitSrc}
-          alt={'Illustrated portrait of Che Guevara - ${mood.label}'}
+          alt={`Illustrated portrait of Che Guevara - ${mood.label}`}
           width="1200"
           height="1600"
         />
@@ -327,6 +328,8 @@ function App() {
   const feedbackTimerRef = useRef(null);
   const feedbackIdRef = useRef(0);
   const [endingInfo, setEndingInfo] = useState(null);
+  const [suggestedReplies, setSuggestedReplies] = useState([]);
+  const [suggestionHint, setSuggestionHint] = useState(null);
 
 /**
  * Keep the conversation scrolled to its newest messages.
@@ -441,6 +444,19 @@ async function startMission() {
     setEndingInfo(null);
     setInput("");
     setStarted(true);
+
+    setSuggestedReplies(
+      Array.isArray(data.suggestedReplies)
+        ? data.suggestedReplies
+        : []
+    );
+
+    setSuggestionHint(
+      typeof data.suggestionHint === "string"
+        ? data.suggestionHint
+        : null
+    );
+
   } catch (requestError) {
     setError(
       requestError instanceof Error
@@ -526,6 +542,19 @@ async function startMission() {
       setGameState(data.state);
       setEndingInfo(data.endingInfo ?? null);
       setInput("");
+
+      setSuggestedReplies(
+        Array.isArray(data.suggestedReplies)
+          ? data.suggestedReplies
+          : []
+      );
+
+      setSuggestionHint(
+        typeof data.suggestionHint === "string"
+          ? data.suggestionHint
+          : null
+      );
+
     } catch (requestError) {
       // Keep the player's text available when a request fails.
       setError(
@@ -650,26 +679,33 @@ async function startMission() {
                 </p>
               )}
             </div>
-
+            
             {gameState.ending && (
-              <div className="ending-panel" role="status">
-                <p>
-                  {gameState.ending && (
-                    <MissionEnding
-                      ending={gameState.ending}
-                      info={endingInfo}
-                      onRestart={startMission}
-                      disabled={isStarting || isLoading}
-                    />
-                  )}
-                </p>
-              </div>
+                <MissionEnding
+                  ending={gameState.ending}
+                  info={endingInfo}
+                  onRestart={startMission}
+                  disabled={isStarting || isLoading}
+                />
             )}
 
             {error && (
               <p className="error-message" role="alert">
                 {error}
               </p>
+            )}
+
+            {!gameState.ending && (
+              <SuggestedReplies
+                key={`${sessionId}:${gameState.scene}:${suggestionHint ?? ""}`}
+                replies={suggestedReplies}
+                hint={suggestionHint}
+                disabled={isLoading || isStarting}
+                onChoose={(message) => {
+                  setInput(message);
+                  messageInputRef.current?.focus();
+                }}
+              />
             )}
 
             {!gameState.ending && (
