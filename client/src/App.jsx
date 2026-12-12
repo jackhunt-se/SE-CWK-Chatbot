@@ -1,5 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
+import cheNeutral from "./assets/che/che-neutral.png";
+import cheReceptive from "./assets/che/che-receptive.png";
+import cheGuarded from "./assets/che/che-guarded.png";
+import cheStern from "./assets/che/che-stern.png";
+import cheExposed from "./assets/che/che-exposed.png";
+
+/**
+ * Maps each gameplay mood to its corresponding character portrait.
+ *
+ * These identifiers match the values produced by getCharacterMood().
+ */
+const CHE_PORTRAITS = {
+  neutral: cheNeutral,
+  receptive: cheReceptive,
+  guarded: cheGuarded,
+  stern: cheStern,
+  exposed: cheExposed,
+};
 
 const API_URL = "http://localhost:3001/api/chat";
 
@@ -11,84 +29,51 @@ const INITIAL_STATE = {
 };
 
 /**
- * Displays mission progress using three consistent indicators.
+ * Displays collected intelligence as two document icons.
  *
- * Cover risk reaches maximum when the player's identity is exposed,
- * even if the numerical suspicion threshold was not reached.
- *
- * @param {{ gameState: object }} props - Public gameplay state.
- * @returns {import("react").JSX.Element} Gameplay HUD.
+ * @param {{ clueCount: number }} props - Number of clues collected.
+ * @returns {import("react").JSX.Element} Intelligence indicator.
  */
-function GameStatus({ gameState }) {
-  const suspicion = Math.min(
-    3,
-    Math.max(0, gameState.suspicion ?? 0)
-  );
-
-  const exposed = gameState.ending === "captured";
-  const coverRisk = exposed ? 3 : suspicion;
-  const trust = gameState.trust >= 1 ? 1 : 0;
-  const intelligence = Math.min(
-    2,
-    Math.max(0, gameState.clueCount ?? 0)
-  );
-
-  const metrics = [
-    {
-      id: "risk",
-      label: "Cover risk",
-      value: coverRisk,
-      max: 3,
-      status: exposed
-        ? "Exposed"
-        : ["Clear", "Guarded", "Critical", "Exposed"][coverRisk],
-    },
-    {
-      id: "trust",
-      label: "Trust",
-      value: trust,
-      max: 1,
-      status: trust ? "Established" : "Unproven",
-    },
-    {
-      id: "intel",
-      label: "Intelligence",
-      value: intelligence,
-      max: 2,
-      status: `${intelligence} / 2`,
-    },
-  ];
+function IntelligenceIndicator({ clueCount = 0 }) {
+  const collected = Math.min(2, Math.max(0, clueCount));
 
   return (
-    <div className="mission-hud">
-      {metrics.map((metric) => (
-        <div
-          className={`mission-hud__item mission-hud__item--${metric.id}`}
-          key={metric.id}
-        >
-          <div className="mission-hud__heading">
-            <span>{metric.label}</span>
-            <strong>{metric.status}</strong>
-          </div>
+    <div
+      className="intel-indicator"
+      role="group"
+      aria-label={`Intelligence collected: ${collected} of 2`}
+    >
+      <span className="intel-indicator__label">
+        Intelligence
+      </span>
 
-          <div
-            className="mission-hud__track"
-            role="meter"
-            aria-label={metric.label}
-            aria-valuemin={0}
-            aria-valuemax={metric.max}
-            aria-valuenow={metric.value}
-            aria-valuetext={metric.status}
+      <span className="intel-indicator__icons" aria-hidden="true">
+        {[0, 1].map((index) => (
+          <span
+            key={index}
+            className={`intel-indicator__document ${
+              index < collected ? "is-collected" : ""
+            }`}
           >
-            <div
-              className="mission-hud__fill"
-              style={{
-                width: `${(metric.value / metric.max) * 100}%`,
-              }}
-            />
-          </div>
-        </div>
-      ))}
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+              <path d="M14 2v6h6" />
+              <path d="M8 13h8M8 17h6" />
+            </svg>
+          </span>
+        ))}
+      </span>
+
+      <strong className="intel-indicator__count">
+        {collected}/2
+      </strong>
     </div>
   );
 }
@@ -145,6 +130,8 @@ function getCharacterMood(gameState) {
  */
 function CharacterPanel({ gameState }) {
   const mood = getCharacterMood(gameState);
+  const portraitSrc =
+    CHE_PORTRAITS[mood.id] ?? CHE_PORTRAITS.neutral;
 
   return (
     <aside
@@ -159,31 +146,14 @@ function CharacterPanel({ gameState }) {
         <p>Cuba · 1958</p>
       </div>
 
-      <div
-        className="portrait-frame"
-        role="img"
-        aria-label="Character portrait placeholder"
-      >
-        <span
-          className="portrait-frame__star"
-          aria-hidden="true"
-        >
-          ★
-        </span>
-
-        <span
-          className="portrait-frame__name"
-          aria-hidden="true"
-        >
-          CHE
-        </span>
-
-        <span
-          className="portrait-frame__caption"
-          aria-hidden="true"
-        >
-          Character artwork to be added
-        </span>
+      <div className="portrait-frame">
+        <img
+          className="portrait-frame__image"
+          src={portraitSrc}
+          alt={'Illustrated portrait of Che Guevara - ${mood.label}'}
+          width="1200"
+          height="1600"
+        />
       </div>
 
       <div className="character-panel__mood">
@@ -195,8 +165,6 @@ function CharacterPanel({ gameState }) {
           {mood.label}
         </strong>
       </div>
-
-      <GameStatus gameState={gameState} />
     </aside>
   );
 }
@@ -238,6 +206,108 @@ function ChatMessage({ message }) {
 }
 
 /**
+ * Identifies meaningful gameplay changes between two API states.
+ *
+ * Only increases trigger feedback. A captured ending is treated as
+ * maximum cover risk without changing the stored suspicion value.
+ *
+ * @param {object} previousState - State before the player message.
+ * @param {object} nextState - State returned by Express.
+ * @returns {object[]} Feedback messages to display.
+ */
+function getGameplayFeedback(previousState, nextState) {
+  const feedback = [];
+
+  const trustGained =
+    nextState.trust - previousState.trust;
+
+  const suspicionGained =
+    nextState.suspicion - previousState.suspicion;
+
+  const cluesGained =
+    nextState.clueCount - previousState.clueCount;
+
+  if (
+    nextState.ending === "captured" &&
+    previousState.ending !== "captured"
+  ) {
+    feedback.push({
+      type: "risk",
+      text: "Cover exposed",
+    });
+  } else if (suspicionGained > 0) {
+    feedback.push({
+      type: "risk",
+      text: `Suspicion increased +${suspicionGained}`,
+    });
+  }
+
+  if (trustGained > 0) {
+    feedback.push({
+      type: "trust",
+      text: `Trust increased +${trustGained}`,
+    });
+  }
+
+  if (cluesGained > 0) {
+    feedback.push({
+      type: "intel",
+      text: cluesGained === 1
+        ? "Intelligence acquired"
+        : `${cluesGained} intelligence discoveries acquired`,
+    });
+  }
+
+  return feedback;
+}
+
+/**
+ * Displays the final mission outcome using the ending information
+ * supplied by the V3 backend.
+ *
+ * @param {object} props - Ending presentation properties.
+ * @returns {import("react").JSX.Element} Mission ending.
+ */
+function MissionEnding({
+  ending,
+  info,
+  onRestart,
+  disabled,
+}) {
+  return (
+    <section
+      className={`mission-ending mission-ending--${ending}`}
+      aria-labelledby="mission-ending-title"
+    >
+      <h2 id="mission-ending-title">
+        {info?.title ?? "Mission Ended"}
+      </h2>
+
+      <p className="mission-ending__summary">
+        {info?.summary ??
+          "Your mission has reached its conclusion."}
+      </p>
+
+      <div className="mission-ending__footer">
+        <p>
+          The conversation above contains your final
+          account and historical debrief.
+        </p>
+
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={onRestart}
+          disabled={disabled}
+        >
+          Play Again
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/**
  * Manages the mission interface and communication with the backend.
  *
  * @returns {import("react").JSX.Element} Main application interface.
@@ -253,6 +323,10 @@ function App() {
   const [isStarting, setIsStarting] = useState(false);
   const messageListRef = useRef(null);
   const messageInputRef = useRef(null);
+  const [feedback, setFeedback] = useState([]);
+  const feedbackTimerRef = useRef(null);
+  const feedbackIdRef = useRef(0);
+  const [endingInfo, setEndingInfo] = useState(null);
 
 /**
  * Keep the conversation scrolled to its newest messages.
@@ -282,6 +356,41 @@ useEffect(() => {
     });
   }
 }, [started, isLoading, isStarting, gameState.ending]);
+
+/**
+ * Displays feedback briefly, replacing any previous notification.
+ *
+ * Each notice receives a unique ID so consecutive gameplay changes
+ * can animate independently.
+ *
+ * @param {object[]} items - Feedback notices for the current turn.
+ */
+function showFeedback(items) {
+  clearTimeout(feedbackTimerRef.current);
+
+  const notices = items.map((item) => ({
+    ...item,
+    id: ++feedbackIdRef.current,
+  }));
+
+  setFeedback(notices);
+
+  if (notices.length > 0) {
+    feedbackTimerRef.current = setTimeout(() => {
+      setFeedback([]);
+      feedbackTimerRef.current = null;
+    }, 2500);
+  }
+}
+
+/**
+ * Clean up the notification timer when the component unmounts.
+ */
+useEffect(() => {
+  return () => {
+    clearTimeout(feedbackTimerRef.current);
+  };
+}, []);
 
 /**
  * Starts a new mission using a server-managed game session.
@@ -328,6 +437,8 @@ async function startMission() {
     setSessionId(data.sessionId);
     setGameState(data.state);
     setMessages(data.messages);
+    showFeedback([]);
+    setEndingInfo(null);
     setInput("");
     setStarted(true);
   } catch (requestError) {
@@ -408,7 +519,12 @@ async function startMission() {
         ... data.messages,
       ]);
 
+      // Compare the previous gameplay state with the new server state.
+      const changes = getGameplayFeedback(gameState, data.state);
+      
+      showFeedback(changes);
       setGameState(data.state);
+      setEndingInfo(data.endingInfo ?? null);
       setInput("");
     } catch (requestError) {
       // Keep the player's text available when a request fails.
@@ -485,15 +601,35 @@ async function startMission() {
           <CharacterPanel gameState={gameState} />
 
           <div className="chat-panel">
-            <div className="chat-heading">
-              <div>
-                <h2>Field Conversation</h2>
-                <p>
-                  Ask questions carefully. Your words may affect
-                  the mission.
-                </p>
-              </div>
+            <div
+              className="game-feedback"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {feedback.map((notice) => (
+                <div
+                  key={notice.id}
+                  className={`game-feedback__notice game-feedback__notice--${notice.type}`}
+                >
+                  {notice.text}
+                </div>
+              ))}
+          </div>
+            
+          <div className="chat-heading">
+            <div className="chat-heading__intro">
+              <h2>Field Conversation</h2>
+              <p>
+                Ask questions carefully. Your words may affect
+                the mission.
+              </p>
             </div>
+
+            <IntelligenceIndicator
+              clueCount={gameState.clueCount}
+            />
+          </div>
 
             <div
               ref={messageListRef}
@@ -517,22 +653,16 @@ async function startMission() {
 
             {gameState.ending && (
               <div className="ending-panel" role="status">
-                <h3>Mission Ended</h3>
                 <p>
-                  {gameState.ending === "success"
-                    ? "Mission accomplished."
-                    : gameState.ending === "captured"
-                      ? "Your cover has been exposed."
-                      : "You have chosen a different path."}
+                  {gameState.ending && (
+                    <MissionEnding
+                      ending={gameState.ending}
+                      info={endingInfo}
+                      onRestart={startMission}
+                      disabled={isStarting || isLoading}
+                    />
+                  )}
                 </p>
-                <button
-                  className="secondary-button"
-                  type="button"
-                  onClick={startMission}
-                  disabled={isStarting}
-                >
-                  Play Again
-                </button>
               </div>
             )}
 
@@ -542,41 +672,43 @@ async function startMission() {
               </p>
             )}
 
-            <form className="message-form" onSubmit={sendMessage}>
-              <label htmlFor="player-message">
-                Your message
-              </label>
+            {!gameState.ending && (
+              <form className="message-form" onSubmit={sendMessage}>
+                <label htmlFor="player-message">
+                  Your message
+                </label>
 
-              <div className="input-row">
-                <input
-                  ref={messageInputRef}
-                  id="player-message"
-                  type="text"
-                  value={input}
-                  onChange={(event) => setInput(event.target.value)}
-                  placeholder="Type a message to Che..."
-                  maxLength={500}
-                  disabled={isLoading || Boolean(gameState.ending) || isStarting}
-                />
+                <div className="input-row">
+                  <input
+                    ref={messageInputRef}
+                    id="player-message"
+                    type="text"
+                    value={input}
+                    onChange={(event) => setInput(event.target.value)}
+                    placeholder="Type a message to Che..."
+                    maxLength={500}
+                    disabled={isLoading || Boolean(gameState.ending) || isStarting}
+                  />
 
-                <button
-                  className="primary-button"
-                  type="submit"
-                  disabled={
-                    isLoading ||
-                    !input.trim() ||
-                    Boolean(gameState.ending) ||
-                    isStarting
-                  }
-                >
-                  Send
-                </button>
-              </div>
+                  <button
+                    className="primary-button"
+                    type="submit"
+                    disabled={
+                      isLoading ||
+                      !input.trim() ||
+                      Boolean(gameState.ending) ||
+                      isStarting
+                    }
+                  >
+                    Send
+                  </button>
+                </div>
 
-              <span className="character-count">
-                {input.length} / 500 characters
-              </span>
-            </form>
+                <span className="character-count">
+                  {input.length} / 500 characters
+                </span>
+              </form>
+            )}
           </div>
         </section>
       )}

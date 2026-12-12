@@ -1,4 +1,3 @@
-
 /* =========================================================
    OPERATION RED SHADOW — APPLICATION STYLES
    Global colours, fonts and background live in index.css.
@@ -117,6 +116,7 @@ input:focus-visible {
    Both panels share the same height on desktop.
    ========================================================= */
 
+
 .game-layout {
   display: grid;
   grid-template-columns:
@@ -124,7 +124,10 @@ input:focus-visible {
     minmax(0, 1.65fr);
   align-items: stretch;
   gap: 18px;
-  height: clamp(640px, calc(100dvh - 155px), 780px);
+
+  /* Keep both panels at a consistent desktop height. */
+  height: clamp(620px, calc(100dvh - 230px), 700px);
+  min-height: 0;
 }
 
 .character-panel,
@@ -148,6 +151,7 @@ input:focus-visible {
   flex-direction: column;
   gap: 14px;
   height: 100%;
+  min-height: 0;
   padding: 20px;
   overflow-y: auto;
   background: rgb(27 38 28 / 94%);
@@ -195,13 +199,15 @@ input:focus-visible {
   --contact-glow: rgb(205 45 39 / 43%);
 }
 
-/* Portrait placeholder */
+/* Portrait */
 
 .portrait-frame {
   position: relative;
   display: flex;
-  flex: 1 1 auto;
-  min-height: 170px;
+  flex: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  min-height: 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -227,37 +233,6 @@ input:focus-visible {
   border: 1px solid rgb(230 210 165 / 25%);
   content: "";
   pointer-events: none;
-}
-
-.portrait-frame__star {
-  position: absolute;
-  top: 18px;
-  right: 22px;
-  color: var(--contact-accent);
-  font-size: 1.3rem;
-}
-
-.portrait-frame__name {
-  color: var(--contact-accent);
-  font-family: var(--font-reading, Georgia, serif);
-  font-size: clamp(3.5rem, 7vw, 6.2rem);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-shadow: 0 8px 24px rgb(0 0 0 / 35%);
-  transition: color 300ms ease;
-}
-
-.portrait-frame__caption {
-  position: absolute;
-  right: 12px;
-  bottom: 15px;
-  left: 12px;
-  color: #d2d0bb;
-  font-family: var(--font-interface, monospace);
-  font-size: 0.6rem;
-  letter-spacing: 0.07em;
-  text-align: center;
-  text-transform: uppercase;
 }
 
 /* Character demeanour */
@@ -289,67 +264,85 @@ input:focus-visible {
   box-shadow: 0 0 12px var(--contact-glow);
 }
 
-/* =========================================================
-   MISSION HUD — UNIFIED GAMEPLAY METERS
-   ========================================================= */
+/* Character portrait artwork */
 
-.mission-hud {
-  display: grid;
-  flex-shrink: 0;
-  gap: 9px;
+.portrait-frame__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
 }
 
-.mission-hud__item {
-  --meter-color: #b85f50;
+/* Compact intelligence indicator */
 
+.chat-heading__intro {
   min-width: 0;
-  min-height: 62px;
-  padding: 11px 13px;
-  border: 1px solid rgb(219 206 173 / 20%);
-  border-radius: 5px;
-  background: rgb(12 20 14 / 60%);
 }
 
-.mission-hud__item--trust {
-  --meter-color: #97b97a;
+.chat-heading__intro p {
+  margin: 6px 0 0;
+  color: #c1c9b8;
+  font-size: 0.85rem;
 }
 
-.mission-hud__item--intel {
-  --meter-color: #c8a267;
-}
-
-.mission-hud__heading {
+.intel-indicator {
   display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-  font-family: var(--font-interface, monospace);
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-interface);
+}
+
+.intel-indicator__label {
+  margin-right: 4px;
+  color: #d9ccb4;
+  font-size: 0.7rem;
+}
+
+.intel-indicator__icons {
+  display: flex;
+  gap: 5px;
+}
+
+.intel-indicator__document {
+  display: grid;
+  width: 25px;
+  height: 30px;
+  place-items: center;
+  color: #657263;
+  transition:
+    color 250ms ease,
+    filter 250ms ease;
+}
+
+.intel-indicator__document svg {
+  width: 22px;
+  height: 22px;
+}
+
+.intel-indicator__document.is-collected {
+  color: #e1bc79;
+  filter: drop-shadow(0 0 5px rgb(225 188 121 / 35%));
+}
+
+.intel-indicator__count {
+  color: #e1bc79;
   font-size: 0.72rem;
 }
 
-.mission-hud__heading span {
-  color: #e8ddc4;
+@media (max-width: 600px) {
+  .intel-indicator__label {
+    display: none;
+  }
 }
 
-.mission-hud__heading strong {
-  color: #d9ccb4;
-  font-size: 0.7rem;
-  font-weight: 500;
-}
-
-.mission-hud__track {
-  height: 9px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: #384339;
-}
-
-.mission-hud__fill {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--meter-color);
-  box-shadow: 0 0 10px var(--meter-color);
-  transition: width 400ms ease;
+@media (prefers-reduced-motion: reduce) {
+  .intel-indicator__document {
+    transition: none;
+  }
 }
 
 /* =========================================================
@@ -357,9 +350,11 @@ input:focus-visible {
    ========================================================= */
 
 .chat-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 0;
   overflow: hidden;
   background: rgb(21 31 22 / 95%);
 }
@@ -386,7 +381,7 @@ input:focus-visible {
 
 .messages {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
   flex-direction: column;
   gap: 14px;
@@ -439,24 +434,124 @@ input:focus-visible {
   font-style: italic;
 }
 
-/* Mission endings and errors */
+/* =========================================================
+   MISSION ENDINGS
+   ========================================================= */
 
-.ending-panel {
+.mission-ending {
+  --ending-accent: #c8a267;
+
+  position: relative;
   flex-shrink: 0;
-  margin: 12px 20px;
-  padding: 16px;
-  border: 1px solid #b99b63;
+  overflow: hidden;
+  margin: 12px 18px 16px;
+  padding: 22px;
+  border: 1px solid var(--ending-accent);
   border-radius: 7px;
-  background: #363727;
+  background: linear-gradient(
+    135deg,
+    rgb(52 45 29 / 97%),
+    rgb(19 28 20 / 98%)
+  );
+  box-shadow: 0 0 24px rgb(0 0 0 / 25%);
+  animation: ending-reveal 400ms ease-out;
 }
 
-.ending-panel h3 {
-  margin: 0 0 8px;
+.mission-ending::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: var(--ending-accent);
+  content: "";
+}
+
+.mission-ending--change_of_heart {
+  --ending-accent: #a6c68d;
+
+  background: linear-gradient(
+    135deg,
+    #293d2c,
+    #18261b
+  );
+}
+
+.mission-ending--captured {
+  --ending-accent: #e28a79;
+
+  background: linear-gradient(
+    135deg,
+    #472923,
+    #201b19
+  );
+}
+
+.mission-ending h2 {
+  margin: 0 0 12px;
+  color: var(--ending-accent);
   font-family: var(--font-reading, Georgia, serif);
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  line-height: 1.2;
 }
 
-.ending-panel p {
-  margin: 0 0 10px;
+.mission-ending__summary {
+  margin: 0 0 18px;
+  color: #f0e3cb;
+  font-family: var(--font-reading, Georgia, serif);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.mission-ending__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 15px;
+  border-top: 1px solid rgb(232 221 196 / 20%);
+}
+
+.mission-ending__footer p {
+  margin: 0;
+  color: #ccc0aa;
+  font-family: var(--font-interface, monospace);
+  font-size: 0.69rem;
+  line-height: 1.5;
+}
+
+.mission-ending__footer button {
+  flex-shrink: 0;
+}
+
+@keyframes ending-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .mission-ending {
+    margin: 10px;
+    padding: 17px;
+  }
+
+  .mission-ending__footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mission-ending {
+    animation: none;
+  }
 }
 
 .error-message {
@@ -549,11 +644,6 @@ input:focus-visible {
     grid-column: 1;
   }
 
-  .mission-hud {
-    grid-column: 1 / -1;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .chat-panel {
     height: min(72dvh, 650px);
     min-height: 480px;
@@ -583,17 +673,10 @@ input:focus-visible {
   }
 
   .portrait-frame {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
     flex: none;
-    height: 210px;
-    min-height: 0;
-  }
-
-  .portrait-frame__name {
-    font-size: 4rem;
-  }
-
-  .mission-hud {
-    grid-template-columns: 1fr;
   }
 
   .chat-panel {
@@ -631,9 +714,81 @@ input:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .character-panel,
-  .portrait-frame,
-  .portrait-frame__name,
-  .mission-hud__fill {
+  .portrait-frame {
     transition: none;
+  }
+}
+
+/* =========================================================
+   TEMPORARY GAMEPLAY FEEDBACK
+   ========================================================= */
+
+.game-feedback {
+  position: absolute;
+  z-index: 5;
+  top: 75px;
+  right: 16px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+
+  width: min(310px, calc(100% - 32px));
+  pointer-events: none;
+}
+
+.game-feedback__notice {
+  --feedback-color: #c8a267;
+
+  width: fit-content;
+  max-width: 100%;
+  padding: 11px 15px;
+  border: 1px solid var(--feedback-color);
+  border-radius: 5px;
+  background: rgb(18 28 20 / 96%);
+  box-shadow: 0 8px 25px rgb(0 0 0 / 35%);
+  color: var(--feedback-color);
+  font-family: var(--font-interface, monospace);
+  font-size: 0.75rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  animation: gameplay-notice-enter 300ms ease-out both;
+}
+
+.game-feedback__notice--trust {
+  --feedback-color: #b6da93;
+}
+
+.game-feedback__notice--risk {
+  --feedback-color: #e38c74;
+}
+
+.game-feedback__notice--intel {
+  --feedback-color: #e4c27d;
+}
+
+@keyframes gameplay-notice-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 900px) {
+  .game-feedback {
+    top: 12px;
+    right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-feedback__notice {
+    animation: none;
   }
 }
