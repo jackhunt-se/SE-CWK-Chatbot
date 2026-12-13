@@ -42,35 +42,6 @@
   text-transform: uppercase;
 }
 
-/* Mission briefing */
-
-.briefing-panel {
-  max-width: 720px;
-  margin: 48px auto;
-  padding: 32px;
-  border: 1px solid #66634f;
-  border-radius: 10px;
-  background: rgb(29 38 28 / 94%);
-  box-shadow: 0 18px 42px rgb(0 0 0 / 25%);
-}
-
-.briefing-panel h2 {
-  margin-top: 0;
-  color: #f1e6cc;
-  font-family: var(--font-reading, Georgia, serif);
-}
-
-.briefing-panel p {
-  line-height: 1.75;
-}
-
-.historical-notice {
-  padding: 14px;
-  border-left: 3px solid #ddbb79;
-  background: rgb(195 161 108 / 10%);
-  font-size: 0.9rem;
-}
-
 /* Buttons and keyboard accessibility */
 
 .primary-button,
@@ -660,11 +631,6 @@ input:focus-visible {
   .app-header {
     flex-wrap: wrap;
     padding: 14px 16px;
-  }
-
-  .briefing-panel {
-    margin: 20px auto;
-    padding: 22px;
   }
 
   .character-panel {

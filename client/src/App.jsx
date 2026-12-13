@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import SuggestedReplies from "./components/SuggestedReplies.jsx";
+import MissionBriefing from "./components/MissionBriefing.jsx";
 import cheNeutral from "./assets/che/che-neutral.png";
 import cheReceptive from "./assets/che/che-receptive.png";
 import cheGuarded from "./assets/che/che-guarded.png";
@@ -587,44 +588,11 @@ async function startMission() {
       </header>
 
       {!started ? (
-        <section className="briefing-panel">
-          <p className="eyebrow">CLASSIFIED - MISSION BRIEFING</p>
-          <h2>Welcome to Cuba, 1958.</h2>
-
-          <p>
-            You are an undercover American intelligence operative.
-            Your assignment is to speak with Ernesto "Che" Guevara,
-            gather intelligence and avoid revealing your identity.
-          </p>
-
-          <p>
-            Your conversations will affect Che's trust and suspicion.
-            As you learn more about the revolution, you may also
-            begin to question your mission.
-          </p>
-
-          <p className="historical-notice">
-            This is a fictional espionage story featuring a
-            reconstruction of a historical figure. The dialogue
-            and alternative outcomes are not authentic quotations
-            or documented events.
-          </p>
-
-          {error && (
-            <p className="error-message" role="alert">
-              {error}
-            </p>
-          )}
-
-          <button
-            className="primary-button"
-            type="button"
-            onClick={startMission}
-            disabled={isStarting}
-          >
-            {isStarting ? "Starting..." : "Begin Mission"}
-          </button>
-        </section>
+        <MissionBriefing
+          error={error}
+          isStarting={isStarting}
+          onBegin={startMission}
+        />
       ) : (
         <section className="game-layout">
           <CharacterPanel gameState={gameState} />
