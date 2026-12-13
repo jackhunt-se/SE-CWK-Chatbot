@@ -13,11 +13,15 @@
 .briefing-panel h2 {
   margin-top: 0;
   color: #f1e6cc;
-  font-family: var(--font-reading, Georgia, serif);
+  font-family: var(--font-interface, monospace);
 }
 
 .briefing-panel p {
   line-height: 1.75;
+}
+
+.briefing-panel p:not(.historical-notice) {
+  font-family: var(--font-interface, monospace);
 }
 
 .historical-notice {

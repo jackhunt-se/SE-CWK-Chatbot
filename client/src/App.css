@@ -27,7 +27,7 @@
 .app-header h1 {
   margin: 0;
   color: #f1e6cc;
-  font-family: var(--font-reading, Georgia, serif);
+  font-family: var(--font-interface, monospace);
   font-size: clamp(1.65rem, 3.8vw, 2.5rem);
   line-height: 1.2;
 }
