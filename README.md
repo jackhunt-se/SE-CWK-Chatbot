@@ -1,4 +1,4 @@
-# Operation Red Shadow — Conversations with Che
+# Operation Red Shadow - Conversations with Che
 
 **Software Engineering coursework (2026–27)** · React + Express · Historical interactive fiction
 
