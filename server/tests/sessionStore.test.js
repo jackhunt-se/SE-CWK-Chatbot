@@ -53,3 +53,51 @@ test("unknown session identifiers are rejected", () => {
   assert.equal(getSession(null), null);
   assert.equal(saveSession("unknown-session", {}), false);
 });
+
+
+test("FR-10.6: inactive sessions expire after one hour", (t) => {
+  t.mock.method(Date, "now");
+
+  const startTime = 1_000_000;
+  Date.now.mock.mockImplementation(() => startTime);
+
+  const session = createSession();
+
+  // Simulate 61 minutes passing.
+  Date.now.mock.mockImplementation(
+    () => startTime + 61 * 60 * 1000
+  );
+
+  assert.equal(getSession(session.sessionId), null);
+});
+
+test("FR-10.7: active sessions are limited to 500", () => {
+  // Create the first session.
+  const oldestSession = createSession();
+
+  // Create another 499 sessions to reach the limit.
+  for (let i = 0; i < 499; i++) {
+    createSession();
+  }
+
+  // The oldest session should still exist.
+  assert.notEqual(
+    getSession(oldestSession.sessionId),
+    null
+  );
+
+  // Creating session 501 should evict the oldest.
+  const newestSession = createSession();
+
+  // The oldest session should now be unavailable.
+  assert.equal(
+    getSession(oldestSession.sessionId),
+    null
+  );
+
+  // The newest session should be available.
+  assert.notEqual(
+    getSession(newestSession.sessionId),
+    null
+  );
+});
