@@ -101,3 +101,46 @@ test("FR-10.7: active sessions are limited to 500", () => {
     null
   );
 });
+
+test("NFR-08.3: invalid and expired sessions do not affect active sessions", (t) => {
+  t.mock.method(Date, "now");
+
+  const startTime = 1_000_000;
+  Date.now.mock.mockImplementation(() => startTime);
+
+  // Create Player A's session.
+  const playerA = createSession();
+
+  // Thirty minutes later, Player B starts.
+  Date.now.mock.mockImplementation(
+    () => startTime + 30 * 60 * 1000
+  );
+
+  const playerB = createSession();
+  const originalStateB = structuredClone(
+    getSession(playerB.sessionId)
+  );
+
+  // An unknown session must be rejected.
+  assert.equal(getSession("invalid-session"), null);
+
+  // Player B's state must remain unchanged.
+  assert.deepEqual(
+    getSession(playerB.sessionId),
+    originalStateB
+  );
+
+  // Another 31 minutes pass.
+  // A is expired (61 minutes); B is still active (31 minutes).
+  Date.now.mock.mockImplementation(
+    () => startTime + 61 * 60 * 1000
+  );
+
+  assert.equal(getSession(playerA.sessionId), null);
+
+  // Player B must still have the same state.
+  assert.deepEqual(
+    getSession(playerB.sessionId),
+    originalStateB
+  );
+});
