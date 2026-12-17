@@ -298,6 +298,6 @@ These requirements are drawn from the coursework brief and marking guidance; the
 
 ## Approval and evidence
 
-**Group review:** Pending  
-**Final implementation evidence:** Pending completion of the linked checklist  
+**Group review:** Complete
+**Final implementation evidence:** 103/108 Requirements Implemented.
 **Source of truth:** Coursework brief, group report requirements draft, current codebase and verified test outputs.

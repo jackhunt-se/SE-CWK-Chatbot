@@ -77,7 +77,7 @@ SE-CWK-Chatbot/
 │   ├── public/                 # Static assets, including the illustrated camp backdrop
 │   ├── src/
 │   │   ├── assets/che/         # Five character-expression images
-│   │   ├── components/         # SuggestedReplies and its stylesheet
+│   │   ├── components/         # Chat messages, character panel, mission UI and suggestions
 │   │   ├── App.jsx             # Main game interface and API interactions
 │   │   └── App.css             # Application layout and appearance
 │   └── package.json
@@ -92,20 +92,20 @@ SE-CWK-Chatbot/
 └── docs/                       # Architecture, requirements and research notes
 ```
 
-## Requirements and installation
+## Prerequisites and installation
 
-Install a recent compatible version of **Node.js and npm**. Both client and server have their own dependencies and must be installed separately.
+Install a recent **Node.js LTS** release with npm, and ensure both are available in your terminal (`node --version` and `npm --version`). The React client and Express server have separate dependencies and lockfiles.
 
 From the project root, run:
 
 ```powershell
 cd server
-npm install
+npm ci
 cd ../client
-npm install
+npm ci
 ```
 
-> If your environment supports `npm ci`, it can be used instead of `npm install` to reproduce the committed lockfile dependencies.
+`npm ci` installs the dependencies specified by the committed `package-lock.json` files. If you are developing without a compatible lockfile, use `npm install` instead.
 
 ## Run locally
 
@@ -118,7 +118,7 @@ cd server
 npm run dev
 ```
 
-This starts the backend at **http://localhost:3001**. The `dev` script watches backend files for changes. Alternatively, use `npm start` to run without watch mode.
+The backend is expected at **http://localhost:3001**. The `dev` script watches backend files for changes.
 
 **Terminal 2 — React frontend:**
 
@@ -162,7 +162,7 @@ The API rejects missing or malformed session identifiers, blank messages, non-st
 Run the backend tests from `server/`:
 
 ```powershell
-npm test
+node --test
 ```
 
 Run the frontend checks from `client/`:
@@ -172,9 +172,20 @@ npm run lint
 npm run build
 ```
 
-The backend uses **Node.js's built-in test runner** (not Vitest or Jest). Tests cover language interpretation, valid scene structure, dialogue transitions, story outcomes, session handling, suggested responses and HTTP API behaviour.
+The backend uses **Node.js's built-in test runner** (not Vitest or Jest). Tests cover language interpretation, valid scene structure, dialogue transitions, story outcomes, session handling, suggested responses and HTTP API behaviour. In the team's recorded final full-suite run, **144 tests passed with zero failures**. This is a recorded result; rerun the suite after any further source changes.
 
-Manual checks should also include:
+### Requirements verification and evidence
+
+The team recorded functional and non-functional checks, including local API response timing, interface testing, usability observations, accessibility checks and a review of historical material. The requirements evidence includes tests that **passed**, tests that **did not meet their requirement**, and checks whose evidence is incomplete; a screenshot is not automatically a passing result.
+
+- [Requirements specification](docs/requirements.md)
+- [Requirements test evidence and screenshots](docs/requirements-test-evidence.md)
+- [Evidence index (CSV)](docs/requirements-evidence-index.csv)
+- [Requirements evidence checklist](docs/requirements-evidence-checklist.md)
+
+Selected recorded measurements include **100 of 100 local chat requests within one second** and **five of five usability participants completing question submission and restart without assistance**. Browser load measurements and accessibility inspections are documented separately; these do not by themselves demonstrate every non-functional target.
+
+Recommended manual checks when reviewing the application:
 
 - Completing all three endings and restarting after each.
 - Testing accepted and unsupported questions, short yes/no responses, empty input and long input.
@@ -191,16 +202,17 @@ Reference identifiers within dialogue content support traceability, but **automa
 
 ## Current limitations
 
-- The interpreter recognises an authored set of topics and phrases. It is **not** an unrestricted natural-language assistant; unsupported messages can produce clarification or fallback dialogue.
-- Sessions are stored **in memory** and are lost when the backend restarts; the game does not use a persistent database or user accounts.
-- This version is configured for **local coursework demonstration**, not public production deployment. Production use would require additional security, deployment, session-persistence and traffic-management considerations.
-- Accessibility, performance, historical attribution and formal usability targets require documented verification; the presence of UI features or passing code tests does not by itself establish compliance.
+- The interpreter recognises an authored set of topics and phrases, not unrestricted natural language; some common greetings remain unmatched and other unsupported messages use fallback dialogue.
+- Sessions are stored **in memory**, not in a persistent database. Refreshing the browser restarts the experience, restarting the server loses progress, and an expired mission session requires a restart. The server-side session store has a one-hour inactivity limit and a 500-session capacity.
+- Historical source identifiers are maintained in authored dialogue data, but this version does **not** offer player-accessible source links during conversation. The research documentation provides source details.
+- This version is configured for **local coursework demonstration**, not public production deployment. Production use would require additional security, deployment, persistence and traffic-management considerations.
+- Automated test results, screenshot coverage, and individual quality measurements are recorded in the evidence documentation. Their presence should not be interpreted as proof that every accessibility or performance target has been fully verified.
 
 ## Development and AI-use acknowledgement
 
 The application was developed as group Software Engineering coursework using Git and GitHub for version control. The core conversational functionality uses structured dialogue and application logic rather than a runtime generative AI service.
 
-**AI-assisted development tools, including ChatGPT, were used for explanation, planning, programming suggestions, debugging, testing ideas and documentation support.**
+**AI-assisted development tools, including ChatGPT, were used for explanation, planning, programming suggestions, debugging, testing ideas and documentation refinement.**
 
 ## Team
 
